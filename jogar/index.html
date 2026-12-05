@@ -1566,7 +1566,7 @@ function optCard(o,i){
 }
 
 const _twAt={};
-function twSync(){if(!srvOn()||!S||!S.f)return;const k=twKey();if(Date.now()-(_twAt[k]||0)<30000)return;_twAt[k]=Date.now();lsCall('tstatus',{code:exportFighter(S.f)}).then(j=>{if(twKey()!==k)return;const had=twLeft()>0;if(j.wait>0)twSet(j.wait*1000);else{try{localStorage.removeItem(k)}catch(e){}}if(had!==(j.wait>0)||j.wait>0)renderHub()}).catch(()=>{})}
+function twSync(){if(!srvOn()||!S||!S.f)return;const k=twKey();if(Date.now()-(_twAt[k]||0)<30000)return;_twAt[k]=Date.now();lsCall('tstatus',{code:exportFighter(S.f)}).then(j=>{if(twKey()!==k)return;const had=twLeft()>0;if(j.en!=null){const first=!ENS;ENS={v:j.en,t:Date.now()};if(first)setTimeout(()=>{if(S&&!busy&&!$('s-hub').hidden)renderHub()},0)}if(j.wait>0)twSet(j.wait*1000);else{try{localStorage.removeItem(k)}catch(e){}}if(had!==(j.wait>0)||j.wait>0)renderHub()}).catch(()=>{})}
 function renderHub(){twSync();
   const f=S.f,need=xpNeed(f.level),mult=derive(f).xp;
   $('hub-f').innerHTML=
@@ -1585,7 +1585,7 @@ function renderHub(){twSync();
       '<div class="row" style="margin-top:12px"><button class="btn ghost" data-reroll="1"'+(S.rr>0?'':' disabled')+'>'+(S.rr>0?'Sortear outra (1 troca)':'Troca já usada')+'</button></div>';
   }else{
     if(S.tour)$('hub-r').innerHTML=tourPanel()+'<div class="panel" style="margin-top:18px"><h3>Torneio em curso</h3><p class="right-p" style="margin:6px 0 0">Enquanto estiveres num torneio só podes jogar o torneio e lutas que não dão XP (liga, amigos e torneios online). Termina o torneio ou desiste para voltares aos combates normais e ao desafio diário.</p></div>';
-    else $('hub-r').innerHTML=natalPanel()+'<div class="tc-row">'+tourPanel()+challengePanel()+'</div>'+'<h2 class="right-h" style="margin-top:26px">Combate normal</h2><p class="right-p">Dois adversários por dificuldade. Quanto mais forte, mais experiência ganhas, e cada um tem o seu cenário sorteado. Perder também dá um pouco.</p>'+(srvOn()?'<p class="right-p">'+NT('Alguns adversários são lutadores reais de outros jogadores, com nível parecido (só com a conta online). Ganhas o mesmo XP.','Some opponents are real fighters from other players, at a similar level (online account only). You earn the same XP.')+'</p>':'')+'<div class="opps">'+
+    else $('hub-r').innerHTML=natalPanel()+'<div class="tc-row">'+tourPanel()+challengePanel()+'</div>'+'<h2 class="right-h" style="margin-top:26px">Combate normal</h2><p class="right-p">Dois adversários por dificuldade. Quanto mais forte, mais experiência ganhas, e cada um tem o seu cenário sorteado. Perder também dá um pouco.</p>'+'<p class="right-p" id="en-line">'+enLine()+'</p>'+(srvOn()?'<p class="right-p">'+NT('Alguns adversários são lutadores reais de outros jogadores, com nível parecido (só com a conta online). Ganhas o mesmo XP.','Some opponents are real fighters from other players, at a similar level (online account only). You earn the same XP.')+'</p>':'')+'<div class="opps">'+
       S.opps.map((o,i)=>(i%2===0?'<div class="eyebrow" style="margin-top:'+(i?'10':'0')+'px">'+o.diff+'</div>':'')+oppCard(o,'data-fight="'+i+'"')).join('')+'</div>'+rivalsHtml();
   }
   show('s-hub');bossLoad();realTry();
@@ -2101,6 +2101,12 @@ async function realTry(){
   }catch(e){}finally{_realBusy=false}
 }
 
+const EN_MAX=10,EN_MS=720000;
+let ENS=null;
+function enRead(){try{if(srvOn()){if(!ENS)return null;return Math.min(EN_MAX,ENS.v+(Date.now()-ENS.t)/EN_MS)}const j=JSON.parse(localStorage.getItem('cc_en')||'null');if(!j)return EN_MAX;return Math.min(EN_MAX,j.v+(Date.now()-j.t)/EN_MS)}catch(e){return EN_MAX}}
+function enLocalSpend(){let v=enRead();if(v===null)v=EN_MAX;const out=v<1;try{localStorage.setItem('cc_en',JSON.stringify({v:out?v:v-1,t:Date.now()}))}catch(e){}return out}
+function enLine(){const v=enRead();if(v===null)return '';const n=Math.floor(v);let nx='';if(n<EN_MAX){const s=Math.ceil((1-(v-n))*EN_MS/1000);nx=' · '+NT('próximo em ','next in ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}return NT('Combates com XP: ','Fights with XP: ')+'<strong>'+n+'/'+EN_MAX+'</strong>'+nx+(n<1?' · '+NT('sem energia: os combates continuam, mas não dão XP.','out of energy: you can still fight, but no XP.'):'')}
+setInterval(()=>{const e=document.getElementById('en-line');if(e)e.innerHTML=enLine()},1000);
 function startFight(i){return runFight(S.opps[i],false)}
 function startRival(i){const r=ACC.rivals[i];if(r)return runFight(rivalOpp(r),false)}
 function startChallenge(){return runFight(chalOpp(),false,true)}
@@ -2124,6 +2130,7 @@ async function runFight(opp,tour,chal){
       toast(PVE_ERR[e.code]||PVE_ERR.net);return;
     }
     busy=false;
+    if(sv.en!=null)ENS={v:sv.en,t:Date.now()};
     opp=Object.assign({},opp,{pre:sv.res,scene:sv.scene,ev:sv.ev,sv});
   }
   const prev=_sceneForce,prevE=_evForce;
@@ -2161,12 +2168,13 @@ async function runFight0(opp,tour,chal){
   const won=res.winner==='a',mult=derive(fa).xp,lvBefore=S.f.level;
   const wk=chal?weekly():null,firstChalWin=!!(chal&&won&&!wk.won);
   const sv=opp.sv||null;
-  const gain=sv?sv.gain:Math.max(1,Math.round((won?opp.xp:3)*mult));
+  const noxp=sv?!!sv.noxp:(!chal&&!opp.pre&&enLocalSpend());
+  const gain=sv?sv.gain:(noxp?0:Math.max(1,Math.round((won?opp.xp:3)*mult)));
   S.f.xp+=gain;if(won)S.wins++;else S.losses++;
   masRecord(res,opp,sv);
   let found=null;
   if(sv){found=sv.found||null;if(found){S.f.pets=petsOf(S.f).concat(found);delete S.f.pet}}
-  else if(!chal&&won&&Math.random()<petChance(S.f,opp.diff==='Difícil'?PET_WIN_HARD:PET_WIN)*(curEv().pet||1)){found=rollPet(Math.random,petsOf(S.f));if(found){S.f.pets=petsOf(S.f).concat(found);delete S.f.pet}}
+  else if(!chal&&won&&!noxp&&Math.random()<petChance(S.f,opp.diff==='Difícil'?PET_WIN_HARD:PET_WIN)*(curEv().pet||1)){found=rollPet(Math.random,petsOf(S.f));if(found){S.f.pets=petsOf(S.f).concat(found);delete S.f.pet}}
   let bonusStat=null;
   if(firstChalWin){
     bonusStat=sv?(sv.bonusStat||null):['vida','forca','agi','vel'][Math.floor(Math.random()*4)];
@@ -2189,7 +2197,7 @@ async function runFight0(opp,tour,chal){
   const achs=recordFight({won,kind:chal?'chal':opp.rival?'rival':'normal',opp,res,gain,found,tries:chal?wk.tries:0});
   saveAcc();
   showResult(won?'win':'lose',won?'Vitória':'Derrota',
-    (won?esc(fa.name)+' venceu '+esc(fb.name)+'. ':esc(fb.name)+' foi mais forte desta vez. ')+'+'+gain+' XP.'+
+    (won?esc(fa.name)+' venceu '+esc(fb.name)+'. ':esc(fb.name)+' foi mais forte desta vez. ')+(noxp?NT('Sem energia: este combate não deu XP.','Out of energy: no XP from this fight.'):'+'+gain+' XP.')+
     (bonusStat?' Desafio diário vencido: +1 de '+STATS[bonusStat].nome+'.':'')+(up?' Subiste para o nível '+S.f.level+'!':''),
     found,achs,up,numbersHtml(res,fa,fb));
   busy=false;
