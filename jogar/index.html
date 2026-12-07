@@ -1566,7 +1566,7 @@ function optCard(o,i){
 }
 
 const _twAt={};
-function twSync(){if(!srvOn()||!S||!S.f)return;const k=twKey();if(Date.now()-(_twAt[k]||0)<30000)return;_twAt[k]=Date.now();lsCall('tstatus',{code:exportFighter(S.f)}).then(j=>{if(twKey()!==k)return;const had=twLeft()>0;if(j.en!=null){const first=!ENS||ENS.n!==S.f.name;ENS={n:S.f.name,v:j.en,t:Date.now()};if(first)setTimeout(()=>{if(S&&!busy&&!$('s-hub').hidden)renderHub()},0)}if(j.wait>0)twSet(j.wait*1000);else{try{localStorage.removeItem(k)}catch(e){}}if(had!==(j.wait>0)||j.wait>0)renderHub()}).catch(()=>{})}
+function twSync(){if(!srvOn()||!S||!S.f)return;const k=twKey();if(Date.now()-(_twAt[k]||0)<30000)return;_twAt[k]=Date.now();lsCall('tstatus',{code:exportFighter(S.f)}).then(j=>{if(twKey()!==k)return;const had=twLeft()>0;let dfirst=false;if(j.ds){dfirst=!DS;DS=j.ds}if(j.en!=null){const first=!ENS||ENS.n!==S.f.name;ENS={n:S.f.name,v:j.en,t:Date.now()};if(first||dfirst)setTimeout(()=>{if(S&&!busy&&!$('s-hub').hidden)renderHub()},0)}if(j.wait>0)twSet(j.wait*1000);else{try{localStorage.removeItem(k)}catch(e){}}if(had!==(j.wait>0)||j.wait>0)renderHub()}).catch(()=>{})}
 function renderHub(){twSync();
   const f=S.f,need=xpNeed(f.level),mult=derive(f).xp;
   $('hub-f').innerHTML=
@@ -1585,7 +1585,7 @@ function renderHub(){twSync();
       '<div class="row" style="margin-top:12px"><button class="btn ghost" data-reroll="1"'+(S.rr>0?'':' disabled')+'>'+(S.rr>0?'Sortear outra (1 troca)':'Troca já usada')+'</button></div>';
   }else{
     if(S.tour)$('hub-r').innerHTML=tourPanel()+'<div class="panel" style="margin-top:18px"><h3>Torneio em curso</h3><p class="right-p" style="margin:6px 0 0">Enquanto estiveres num torneio só podes jogar o torneio e lutas que não dão XP (liga, amigos e torneios online). Termina o torneio ou desiste para voltares aos combates normais e ao desafio diário.</p></div>';
-    else $('hub-r').innerHTML=natalPanel()+'<div class="tc-row">'+tourPanel()+challengePanel()+'</div>'+'<h2 class="right-h" style="margin-top:26px">Combate normal</h2><p class="right-p">Dois adversários por dificuldade. Quanto mais forte, mais experiência ganhas, e cada um tem o seu cenário sorteado. Perder também dá um pouco.</p>'+'<p class="right-p" id="en-line">'+enLine()+'</p>'+(srvOn()?'<p class="right-p">'+NT('Alguns adversários são lutadores reais de outros jogadores, com nível parecido (só com a conta online). Ganhas o mesmo XP.','Some opponents are real fighters from other players, at a similar level (online account only). You earn the same XP.')+'</p>':'')+'<div class="opps">'+
+    else $('hub-r').innerHTML=dailyPanel()+natalPanel()+'<div class="tc-row">'+tourPanel()+challengePanel()+'</div>'+'<h2 class="right-h" style="margin-top:26px">Combate normal</h2><p class="right-p">Dois adversários por dificuldade. Quanto mais forte, mais experiência ganhas, e cada um tem o seu cenário sorteado. Perder também dá um pouco.</p>'+'<p class="right-p" id="en-line">'+enLine()+'</p>'+(srvOn()?'<p class="right-p">'+NT('Alguns adversários são lutadores reais de outros jogadores, com nível parecido (só com a conta online). Ganhas o mesmo XP.','Some opponents are real fighters from other players, at a similar level (online account only). You earn the same XP.')+'</p>':'')+'<div class="opps">'+
       S.opps.map((o,i)=>(i%2===0?'<div class="eyebrow" style="margin-top:'+(i?'10':'0')+'px">'+o.diff+'</div>':'')+oppCard(o,'data-fight="'+i+'"')).join('')+'</div>'+rivalsHtml();
   }
   show('s-hub');bossLoad();realTry();
@@ -1603,6 +1603,7 @@ $('hub-r').addEventListener('click',e=>{
   else if(b.dataset.rival!==undefined)startRival(+b.dataset.rival);
   else if(b.dataset.chal!==undefined)startChallenge();
   else if(b.dataset.cshare!==undefined)shareChal();
+  else if(b.dataset.daily!==undefined)dailyClaim();
   else if(b.dataset.tenter!==undefined){if((S.charge||0)>=tourCost()&&!S.tour&&!busy&&!twLeft())tourEnter()}
   else if(b.dataset.tfight!==undefined&&S.tour){tourQuit=false;runFight({f:tourOpp(S.tour),diff:'',xp:0,scene:(S.tour.scs||[])[S.tour.rd]},true)}
   else if(b.dataset.tquit!==undefined){
@@ -1989,6 +1990,28 @@ $('hub-f').addEventListener('click',e=>{
 });
 let BOSS=null;
 const BOSS_ERR={boss_dead:'O Colosso já foi derrotado.',boss_closed:'O evento do Colosso não está ativo.',boss_daily:'Já usaste as tentativas de hoje. Volta amanhã.',invalid_fighter:'Este lutador não é válido.',not_defeated:'O Colosso ainda não foi derrotado.',no_hits:'Só recebe recompensa quem atacou o Colosso.',claimed:'Já recebeste a recompensa.',db:'Erro no servidor. Tenta daqui a pouco.'};
+function dailyPanel(){
+  if(!srvOn()||!DS)return '';
+  const n=DS.next,rw=n>=7?NT('energia cheia','full energy'):n>=3?NT('+4 de energia','+4 energy'):NT('+2 de energia','+2 energy');
+  const dots='<div class="row" style="gap:6px;margin:8px 0 2px">'+[1,2,3,4,5,6,7].map(i=>'<span style="width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;border:1px solid var(--line);'+(i<=Math.min(7,DS.can?DS.streak:DS.streak)?'background:var(--accent,#f59e0b);color:#000;border-color:transparent':'opacity:.55')+'">'+i+'</span>').join('')+'</div>';
+  return '<div class="panel" id="daily-p"><div class="eyebrow">'+NT('Recompensa diária','Daily reward')+'</div><h3>'+NT('Sequência: ','Streak: ')+(+DS.streak||0)+(DS.streak===1?NT(' dia',' day'):NT(' dias',' days'))+'</h3>'+dots+
+    (DS.can?'<p class="right-p" style="margin:6px 0 10px">'+NT('Hoje: ','Today: ')+rw+NT(' para este lutador e +1 carga de torneio. Ao 7.º dia seguido a energia fica cheia.',' for this fighter and +1 tournament charge. On the 7th day in a row the energy is refilled.')+'</p><button type="button" class="btn" data-daily="1">'+NT('Receber recompensa','Claim reward')+'</button>':'<p class="right-p" style="margin:6px 0 0">'+NT('Já recebeste a de hoje. Volta amanhã para manter a sequência.','Already claimed today. Come back tomorrow to keep your streak.')+'</p>')+'</div>';
+}
+async function dailyClaim(){
+  if(busy||!S||!S.f)return;busy=true;
+  try{
+    const j=await lsCall('daily',{code:exportFighter(S.f)});
+    DS={can:false,streak:j.streak,next:j.streak};
+    if(j.en!=null)ENS={n:S.f.name,v:j.en,t:Date.now()};
+    if(j.charge!=null)S.charge=j.charge;
+    saveAcc();
+    toast(NT('Recompensa recebida: sequência de '+j.streak+' dia(s).','Reward claimed: '+j.streak+'-day streak.'));
+  }catch(e){
+    if(e.code==='daily_done'){if(DS)DS.can=false;toast(NT('Já recebeste a recompensa de hoje.','You already claimed today.'))}
+    else toast(NT('Não foi possível receber a recompensa. Tenta outra vez.','Could not claim the reward. Try again.'));
+  }
+  busy=false;renderHub();
+}
 function natalPanel(){
   if(!seasonOn('natal'))return '';
   return '<div class="panel natal" id="natal-p"><div class="eyebrow">'+NT('Evento de Natal','Christmas event')+'</div><h3>'+NT('Colosso do Gelo, nível 100','Frost Colossus, level 100')+'</h3><p class="right-p" style="margin:6px 0 10px">'+NT('Todos os jogadores lutam contra o mesmo Colosso e tiram vida à mesma barra. Sozinho não o derrotas: são precisas muitas tentativas de muitos jogadores. Quem ajudar na vitória fica com a Rena e a Coroa de gelo. Durante o Natal ganhas ainda +25% de XP e roupa de Natal.','Every player fights the same Colossus and chips away at one shared health bar. You cannot beat it alone: it takes many attempts from many players. Whoever helps win gets the Reindeer and the Ice crown. During Christmas you also get +25% XP and Christmas outfits.')+'</p><div id="boss-box"><p class="right-p">…</p></div></div>';
@@ -2102,7 +2125,7 @@ async function realTry(){
 }
 
 const EN_MAX=10,EN_MS=720000;
-let ENS=null;
+let ENS=null,DS=null;
 function enRead(){try{const nm=S&&S.f&&S.f.name;if(!nm)return null;if(srvOn()){if(!ENS||ENS.n!==nm)return null;return Math.min(EN_MAX,ENS.v+(Date.now()-ENS.t)/EN_MS)}const j=(JSON.parse(localStorage.getItem('cc_en2')||'{}')||{})[nm];if(!j)return EN_MAX;return Math.min(EN_MAX,j.v+(Date.now()-j.t)/EN_MS)}catch(e){return EN_MAX}}
 function enLocalSpend(){let v=enRead();if(v===null)v=EN_MAX;const out=v<1;try{const m=JSON.parse(localStorage.getItem('cc_en2')||'{}')||{};m[S.f.name]={v:out?v:v-1,t:Date.now()};localStorage.setItem('cc_en2',JSON.stringify(m))}catch(e){}return out}
 function enLine(){const v=enRead();if(v===null)return '';const n=Math.floor(v);let nx='';if(n<EN_MAX){const s=Math.ceil((1-(v-n))*EN_MS/1000);nx=' · '+NT('próximo em ','next in ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}return NT('Combates com XP: ','Fights with XP: ')+'<strong>'+n+'/'+EN_MAX+'</strong>'+nx+(n<1?' · '+NT('sem energia: os combates continuam, mas não dão XP.','out of energy: you can still fight, but no XP.'):'')}
@@ -3128,10 +3151,10 @@ function rkHtml(){
   const rows=(RK.data&&RK.data[RK.b])||[];
   if(!rows.length)return h+'<p class="msg rk-note">Ainda não há resultados neste ranking. Luta para aparecer aqui.</p>';
   h+='<div class="lg-list">'+rows.map((r,i)=>{
-    const ratio=r.l?(r.w/r.l).toFixed(2):(r.w?r.w+'.00':'0.00');
-    const big=RK.b==='wins'?r.w+(EN?' W':' V'):RK.b==='losses'?r.l+(EN?' L':' D'):RK.b==='level'?(EN?'Lv ':'Nív. ')+r.lv:ratio;
+    const ratio=r.l?(r.w/r.l).toFixed(2):(r.w?(+r.w)+'.00':'0.00');
+    const big=RK.b==='wins'?(+r.w||0)+(EN?' W':' V'):RK.b==='losses'?(+r.l||0)+(EN?' L':' D'):RK.b==='level'?(EN?'Lv ':'Nív. ')+(+r.lv||1):ratio;
     const dz=(!r.me&&r.u)?'<br><button type="button" class="btn small" data-rk="d" data-id="'+esc(r.u)+'" data-fn="'+esc(r.n)+'"'+(RK.busy?' disabled':'')+'>'+(EN?'Challenge':'Desafiar')+'</button>':'';
-    return '<div class="lg-r'+(r.me?' me':'')+'"><div class="lg-rk">'+(i+1)+'</div><div><h3>'+(r.nk?'<small class="rk-acc">'+esc(r.nk)+' ·</small> ':'')+esc(r.n)+' <small>'+(EN?'level ':'nível ')+r.lv+'</small></h3><small>'+r.w+(EN?'W ':'V ')+r.l+(EN?'L':'D')+' · '+(EN?'ratio ':'rácio ')+ratio+'</small></div><div class="go"><strong>'+big+'</strong>'+dz+'</div></div>';
+    return '<div class="lg-r'+(r.me?' me':'')+'"><div class="lg-rk">'+(i+1)+'</div><div><h3>'+(r.nk?'<small class="rk-acc">'+esc(r.nk)+' ·</small> ':'')+esc(r.n)+' <small>'+(EN?'level ':'nível ')+(+r.lv||1)+'</small></h3><small>'+(+r.w||0)+(EN?'W ':'V ')+(+r.l||0)+(EN?'L':'D')+' · '+(EN?'ratio ':'rácio ')+ratio+'</small></div><div class="go"><strong>'+big+'</strong>'+dz+'</div></div>';
   }).join('')+'</div>';
   return h;
 }
