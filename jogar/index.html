@@ -2191,6 +2191,7 @@ async function runFight0(opp,tour,chal){
     if(opp.replay)showResult(won?'win':'lose','Combate do torneio',esc((won?fa:fb).name)+' venceu '+esc((won?fb:fa).name)+'.',null,[],false,numbersHtml(res,fa,fb));
     else if(opp.bet)showResult(won?'win':'lose',won?'Vitória de orgulho':'Derrota de orgulho',(won?esc(fa.name)+' venceu '+esc(fb.name)+'.':esc(fb.name)+' foi mais forte desta vez.')+(opp.stake?' Aposta: «'+esc(opp.stake)+'».':'')+(opp.score?' Placar contra este amigo: tu '+opp.score.w+' – '+opp.score.l+'.':'')+' Sem XP nem pontos.',null,[],false,numbersHtml(res,fa,fb));
     else showResult(won?'win':'lose',won?'Vitória amigável':'Derrota amigável',(won?esc(fa.name)+' venceu '+esc(fb.name)+'.':esc(fb.name)+' foi mais forte desta vez.')+' Luta amigável: sem XP nem pontos.',null,[],false,numbersHtml(res,fa,fb));
+    if(!won&&opp.again&&!opp.replay){const cb=$('cont');if(cb){const rb2=document.createElement('button');rb2.className='btn ghost';rb2.id='rematch';rb2.style.marginRight='8px';rb2.textContent=NT('Revanche','Rematch');rb2.addEventListener('click',()=>{RES_BACK=null;$('res').hidden=true;busy=false;const f=opp.again;f()});cb.parentNode.insertBefore(rb2,cb)}}
     busy=false;return;
   }
   if(tour){finishTour(res,opp);busy=false;return}
@@ -2951,6 +2952,10 @@ async function lsFDuel(id){
   if(!c)return;
   const bet=!!($('fr-bet')&&$('fr-bet').checked),stake=bet?(($('fr-stake')||{}).value||'').slice(0,40):'';
   LS.bet=bet;LS.stake=stake;
+  await lsFDuelRun(id,t,c,bet,stake);
+}
+async function lsFDuelRun(id,t,c,bet,stake){
+  if(busy)return;
   LS.busy=true;LS.frErr='';LS.frMsg='';lsRender();
   let j;
   try{j=await lsCall('fduel',{id:+id,t,code:exportFighter(c.f),bet,stake})}
@@ -2959,7 +2964,7 @@ async function lsFDuel(id){
   const rb=importFighter(j.tcode||'');
   if(rb.err){LS.frErr='target_invalid';await lsLoad();return}
   ACC.active=ACC.chars.indexOf(c);S=c;saveAcc();
-  await runFight({f:rb.f,rival:true,friendly:true,bet,stake:j.stake||'',score:j.score||null,diff:'Amigo',xp:0,scene:j.scene,ev:j.ev,pre:j.res},false);
+  await runFight({f:rb.f,rival:true,friendly:true,bet,stake:j.stake||'',score:j.score||null,diff:'Amigo',xp:0,scene:j.scene,ev:j.ev,pre:j.res,again:()=>lsFDuelRun(id,t,c,bet,stake)},false);
 }
 function scoreLine(sc){
   if(!sc||sc.w+sc.l===0)return '<br><small>Ainda sem lutas de orgulho.</small>';
@@ -3174,7 +3179,7 @@ async function rkDuel(id,fn){
   RK.busy=false;
   const rb=importFighter(j.tcode||'');
   if(rb.err){rkRender();toast(RK_ERR.target_not_visible);return}
-  await runFight({f:rb.f,rival:true,friendly:true,diff:'Ranking',xp:0,scene:j.scene,ev:j.ev,pre:j.res},false);
+  await runFight({f:rb.f,rival:true,friendly:true,diff:'Ranking',xp:0,scene:j.scene,ev:j.ev,pre:j.res,again:()=>rkDuel(id,fn)},false);
 }
 function rkRender(){const el=$('rk-body');if(el)el.innerHTML=rkHtml()}
 function rkOpen(){show('s-rank');rkRender();rkLoad()}
