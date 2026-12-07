@@ -1566,7 +1566,7 @@ function optCard(o,i){
 }
 
 const _twAt={};
-function twSync(){if(!srvOn()||!S||!S.f)return;const k=twKey();if(Date.now()-(_twAt[k]||0)<30000)return;_twAt[k]=Date.now();lsCall('tstatus',{code:exportFighter(S.f)}).then(j=>{if(twKey()!==k)return;const had=twLeft()>0;if(j.en!=null){const first=!ENS;ENS={v:j.en,t:Date.now()};if(first)setTimeout(()=>{if(S&&!busy&&!$('s-hub').hidden)renderHub()},0)}if(j.wait>0)twSet(j.wait*1000);else{try{localStorage.removeItem(k)}catch(e){}}if(had!==(j.wait>0)||j.wait>0)renderHub()}).catch(()=>{})}
+function twSync(){if(!srvOn()||!S||!S.f)return;const k=twKey();if(Date.now()-(_twAt[k]||0)<30000)return;_twAt[k]=Date.now();lsCall('tstatus',{code:exportFighter(S.f)}).then(j=>{if(twKey()!==k)return;const had=twLeft()>0;if(j.en!=null){const first=!ENS||ENS.n!==S.f.name;ENS={n:S.f.name,v:j.en,t:Date.now()};if(first)setTimeout(()=>{if(S&&!busy&&!$('s-hub').hidden)renderHub()},0)}if(j.wait>0)twSet(j.wait*1000);else{try{localStorage.removeItem(k)}catch(e){}}if(had!==(j.wait>0)||j.wait>0)renderHub()}).catch(()=>{})}
 function renderHub(){twSync();
   const f=S.f,need=xpNeed(f.level),mult=derive(f).xp;
   $('hub-f').innerHTML=
@@ -2103,8 +2103,8 @@ async function realTry(){
 
 const EN_MAX=10,EN_MS=720000;
 let ENS=null;
-function enRead(){try{if(srvOn()){if(!ENS)return null;return Math.min(EN_MAX,ENS.v+(Date.now()-ENS.t)/EN_MS)}const j=JSON.parse(localStorage.getItem('cc_en')||'null');if(!j)return EN_MAX;return Math.min(EN_MAX,j.v+(Date.now()-j.t)/EN_MS)}catch(e){return EN_MAX}}
-function enLocalSpend(){let v=enRead();if(v===null)v=EN_MAX;const out=v<1;try{localStorage.setItem('cc_en',JSON.stringify({v:out?v:v-1,t:Date.now()}))}catch(e){}return out}
+function enRead(){try{const nm=S&&S.f&&S.f.name;if(!nm)return null;if(srvOn()){if(!ENS||ENS.n!==nm)return null;return Math.min(EN_MAX,ENS.v+(Date.now()-ENS.t)/EN_MS)}const j=(JSON.parse(localStorage.getItem('cc_en2')||'{}')||{})[nm];if(!j)return EN_MAX;return Math.min(EN_MAX,j.v+(Date.now()-j.t)/EN_MS)}catch(e){return EN_MAX}}
+function enLocalSpend(){let v=enRead();if(v===null)v=EN_MAX;const out=v<1;try{const m=JSON.parse(localStorage.getItem('cc_en2')||'{}')||{};m[S.f.name]={v:out?v:v-1,t:Date.now()};localStorage.setItem('cc_en2',JSON.stringify(m))}catch(e){}return out}
 function enLine(){const v=enRead();if(v===null)return '';const n=Math.floor(v);let nx='';if(n<EN_MAX){const s=Math.ceil((1-(v-n))*EN_MS/1000);nx=' · '+NT('próximo em ','next in ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}return NT('Combates com XP: ','Fights with XP: ')+'<strong>'+n+'/'+EN_MAX+'</strong>'+nx+(n<1?' · '+NT('sem energia: os combates continuam, mas não dão XP.','out of energy: you can still fight, but no XP.'):'')}
 setInterval(()=>{const e=document.getElementById('en-line');if(e)e.innerHTML=enLine()},1000);
 function startFight(i){return runFight(S.opps[i],false)}
@@ -2130,7 +2130,7 @@ async function runFight(opp,tour,chal){
       toast(PVE_ERR[e.code]||PVE_ERR.net);return;
     }
     busy=false;
-    if(sv.en!=null)ENS={v:sv.en,t:Date.now()};
+    if(sv.en!=null)ENS={n:S.f.name,v:sv.en,t:Date.now()};
     opp=Object.assign({},opp,{pre:sv.res,scene:sv.scene,ev:sv.ev,sv});
   }
   const prev=_sceneForce,prevE=_evForce;
