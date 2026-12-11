@@ -535,6 +535,12 @@ header nav.row .btn.small{min-height:34px;padding:0 12px;font-size:11px;letter-s
 body.sk #lg-guest{letter-spacing:.06em;font-size:13px}
 }
 @media (max-width:700px){body.sk{padding-top:16px!important}.topbar{top:14px!important}header h1{padding-right:100px;font-size:clamp(16px,4.6vw,24px)!important;letter-spacing:.06em!important;white-space:nowrap}}
+.o-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.o-top h3{min-width:0}
+.opps .opp.o2,.tc-row .opps .opp.o2{grid-template-columns:64px minmax(0,1fr)!important}
+.opp.o2 .o-go{grid-column:1/-1!important;flex-direction:row!important;min-width:0!important}
+.opp.o2 .o-go .btn{width:100%!important;flex:1}
+@media (max-width:699px){.opps .opp.o2,.tc-row .opps .opp.o2{grid-template-columns:56px minmax(0,1fr)!important}}
 </style><script>window.CC_CLOUD={url:"https://ulwxnharicpevojoerff.supabase.co",key:"sb_publishable_5TK0S386gpVHezHm7ZydQQ_rWi9VWua",google:false};</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gmSkA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0c9a0"/><stop offset=".55" stop-color="#d89e72"/><stop offset="1" stop-color="#a86a45"/></linearGradient><linearGradient id="gmSkB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2b48c"/><stop offset=".55" stop-color="#bf8559"/><stop offset="1" stop-color="#8a5636"/></linearGradient><linearGradient id="gmBr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0a0"/><stop offset=".5" stop-color="#c98a2c"/><stop offset="1" stop-color="#7a4a14"/></linearGradient><linearGradient id="gmLe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4a26"/><stop offset="1" stop-color="#4a2410"/></linearGradient><linearGradient id="gmSh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient><linearGradient id="gmSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f7fb"/><stop offset=".45" stop-color="#b7bfca"/><stop offset="1" stop-color="#6f7886"/></linearGradient><linearGradient id="gmWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a87444"/><stop offset=".6" stop-color="#6b4423"/><stop offset="1" stop-color="#43290f"/></linearGradient><linearGradient id="gmFire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#ff8c2a"/><stop offset="1" stop-color="#c8281a"/></linearGradient><pattern id="gmArch" width="48" height="100" patternUnits="userSpaceOnUse"><rect width="48" height="100" fill="#b17a47"/><path d="M7 100V46Q7 18 24 18Q41 18 41 46V100Z" fill="#2a140c"/><path d="M7 46Q7 18 24 18Q41 18 41 46" fill="none" stroke="#e9b982" stroke-width="2.5"/></pattern><linearGradient id="gmSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a066"/><stop offset="1" stop-color="#8a5a2c"/></linearGradient></defs></svg>
@@ -1623,11 +1629,11 @@ function oppCard(o,attr){
   const extras=o.f.weapons.map(id=>ic(IW,0,id,WEAPONS[id].nome)).join('')+(o.f.skills.length?'<i class="isep"></i>':'')+o.f.skills.map(id=>ic(IS,0,id,SKILLS[id].nome)).join('')+(petsOf(o.f).length?'<i class="isep"></i>':'')+petsOf(o.f).map(id=>ic(IP,0,id,PETS[id].nome)).join('');
   const wc=est>=65?'good':est>=35?'mid':'bad';
   return '<div class="opp o2">'+miniSvg(o.f)+
-    '<div class="o-main"><h3>'+esc(o.f.name)+'</h3><div class="meta">'+(attr.indexOf('data-fight')>=0?'':'<span class="chip '+cls+'">'+o.diff+'</span>')+(o.real?'<span class="chip">'+NT('Real','Real')+'</span>':'')+'<small>'+NT('Nível ','Level ')+o.f.level+' · +'+Math.max(1,Math.round(o.xp*mult))+' XP</small></div>'+
+    '<div class="o-main"><div class="o-top"><h3>'+esc(o.f.name)+'</h3><div class="win '+wc+'" title="'+NT('Vitória estimada','Estimated win chance')+'"><b>'+est+'%</b><span>'+NT('vitória','win')+'</span></div></div><div class="meta">'+(attr.indexOf('data-fight')>=0?'':'<span class="chip '+cls+'">'+o.diff+'</span>')+(o.real?'<span class="chip">'+NT('Real','Real')+'</span>':'')+'<small>'+NT('Nível ','Level ')+o.f.level+' · +'+Math.max(1,Math.round(o.xp*mult))+' XP</small></div>'+
     '<div class="nums">'+d.maxHp+' PV · For '+o.f.stats.forca+' · Agi '+o.f.stats.agi+' · Vel '+o.f.stats.vel+'</div>'+
     (o.real&&o.nk?'<div class="nums">'+NT('Jogador: ','Player: ')+esc(o.nk)+'</div>':'')+sceneNote(o)+'<div class="tchips" style="margin-top:6px">'+o.f.traits.map(traitChip).join('')+'</div>'+
     (extras?'<div class="icos">'+extras+'</div>':'')+'</div>'+
-    '<div class="o-go"><div class="win '+wc+'" title="'+NT('Vitória estimada','Estimated win chance')+'"><b>'+est+'%</b><span>'+NT('vitória','win')+'</span></div><button class="btn small" '+attr+'>'+NT('Lutar','Fight')+'</button></div></div>';
+    '<div class="o-go"><button class="btn small" '+attr+'>'+NT('Lutar','Fight')+'</button></div></div>';
 }
 function rivalsHtml(){
   if(!ACC.rivals.length)return '';
