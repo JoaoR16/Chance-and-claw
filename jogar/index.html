@@ -1439,9 +1439,10 @@ function newOpp(c,i,used){
     }
   }
   // ainda demasiado fácil: o adversário recebe melhorias extra (armas, habilidades, atributos) até ficar à altura
-  if(cat!=='Fácil'&&best.e>t+12){
+  const lim=cat==='Fácil'?84:t+12;
+  if(best.e>lim){
     const bo=best.o;
-    for(let step=0;step<24&&best.e>t+12;step++){
+    for(let step=0;step<24&&best.e>lim;step++){
       for(let j=0;j<4;j++)applyUpgrade(bo,rollUpgrade(bo));
       best.e=withScene(best.sc,()=>winEstimate(c.f,bo,120));
     }
@@ -1449,7 +1450,7 @@ function newOpp(c,i,used){
   const o=best.o,l=o.level;used.push(o.name);
   return{f:o,diff:cat,xp:(l<L?6:l===L?10:16)+(petsOf(o).length?4:0),scene:best.sc};
 }
-function newOpps(c){c.oppsV=4;const used=[];return OPP_CATS.map((_,i)=>newOpp(c,i,used))}
+function newOpps(c){c.oppsV=5;const used=[];return OPP_CATS.map((_,i)=>newOpp(c,i,used))}
 function fixChar(c){
   const f=c.f;
   f.weapons=f.weapons||[];f.skills=f.skills||[];
@@ -1464,7 +1465,7 @@ function fixChar(c){
   c.titles=c.titles||0;
   const t=c.tour;
   if(!(t&&Array.isArray(t.field)&&t.field.length===8&&Array.isArray(t.rounds)&&t.rounds[t.rd]&&t.field.every((x,i)=>i===t.p?x===null:x&&Array.isArray(x.traits))))c.tour=null;
-  if(c.opps.length!==6||c.opps.some(o=>!o.f||!Array.isArray(o.f.traits)||!o.scene)||c.oppsV!==4)c.opps=newOpps(c);
+  if(c.opps.length!==6||c.opps.some(o=>!o.f||!Array.isArray(o.f.traits)||!o.scene)||c.oppsV!==5)c.opps=newOpps(c);
 }
 function validChar(c){return c&&c.f&&c.f.stats&&Array.isArray(c.opps)}
 function loadAcc(){
