@@ -3456,6 +3456,12 @@ async function clSync(){
       toast(NT('Este separador estava desatualizado. Carregámos a versão mais recente da tua conta online.','This tab was out of date. We loaded the latest version of your online account.'));
       return;
     }
+    if(sameLine&&!clCloudAhead(ACC,cloudAcc)){
+      ACC.cloudRev=row.rev;ACC.dirty=true;CL.state='ok';CL.last=Date.now();
+      await clPush();
+      toast(NT('Guardámos na conta online o teu progresso mais recente.','We saved your latest progress to the online account.'));
+      return;
+    }
     CL.conf={cloudAcc,rev:row.rev,uid};
     {const cp=$('cl-conf').querySelector('p');if(cp)cp.innerHTML='<strong>'+NT('Encontrámos duas versões.','We found two versions.')+'</strong> '+NT('Este separador e a conta online têm progresso diferente. Compara os combates de cada uma e escolhe a que queres manter. A outra fica guardada como código de cópia, mais abaixo nesta página. Se tens o jogo aberto noutro separador, fecha-o primeiro.','This tab and the online account have different progress. Compare the fights in each and choose which to keep. The other is saved as a backup code further down this page. If the game is open in another tab, close it first.');
      $('cl-usecloud').textContent=NT('Usar a conta online','Use the online account');$('cl-uselocal').textContent=NT('Usar este separador','Use this tab')}
@@ -3489,17 +3495,19 @@ async function clInit(){
   $('cl').hidden=false;
   if(!(window.supabase&&window.supabase.createClient)){clMsg('Não consegui ligar ao serviço online. O jogo continua a guardar neste browser.');$('cl-out').hidden=true;return}
   CL.sb=window.supabase.createClient(window.CC_CLOUD.url,window.CC_CLOUD.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  CL.on=true;setInterval(clShowConf,1500);
+  CL.on=true;setInterval(clShowConf,1500);setInterval(()=>{if(CL.lost&&!busy&&$('s-login').hidden&&$('s-fight').hidden)showLogin('in',false)},1500);
   CL.sb.auth.onAuthStateChange((ev,sess)=>{
     if(ev==='PASSWORD_RECOVERY'){LGN.recov=true;CL.user=sess&&sess.user?sess.user:null;showLogin('new');if(CL.user)setTimeout(clSync,0);return}
     const prev=CL.user;CL.user=sess&&sess.user?sess.user:null;
+    if(CL.user){CL.lost=false;try{localStorage.setItem('cc-had-login','1');localStorage.removeItem('cc-guest')}catch(e){}}
+    else if(ev==='SIGNED_OUT'&&!CL.out&&hadLogin())CL.lost=true;
     if(CL.user&&(!prev||prev.id!==CL.user.id)){if(ACC&&ACC.cloudUid&&ACC.cloudUid!==CL.user.id)clFresh();setTimeout(clSync,0);setTimeout(()=>clSetup(),200)}
     if(!CL.user){CL.conf=null;CL.state='';clearTimeout(CL.timer)}
     clRender();
     if(CL.user&&!$('s-login').hidden&&LGN.mode!=='new')setTimeout(()=>{if(LGN.mode!=='new'&&!LGN.recov&&!$('s-login').hidden)lgDone()},120);
   });
   const {data}=await CL.sb.auth.getSession();
-  if(data&&data.session&&!CL.user){CL.user=data.session.user;if(ACC&&ACC.cloudUid&&ACC.cloudUid!==CL.user.id)clFresh();clSync();setTimeout(()=>clSetup(),200)}
+  if(data&&data.session&&!CL.user){CL.user=data.session.user;try{localStorage.setItem('cc-had-login','1');localStorage.removeItem('cc-guest')}catch(e){}if(ACC&&ACC.cloudUid&&ACC.cloudUid!==CL.user.id)clFresh();clSync();setTimeout(()=>clSetup(),200)}
   clRender();
 }
 const clBase=()=>location.origin+location.pathname;
@@ -3541,7 +3549,8 @@ $('cl-logout').addEventListener('click',async()=>{
   if(!CL.on)return;
   const had=!!(ACC&&ACC.cloudUid);
   if(had&&ACC.dirty&&CL.user)await clPush();
-  await CL.sb.auth.signOut();
+  CL.out=true;try{localStorage.removeItem('cc-had-login')}catch(e){}
+  await CL.sb.auth.signOut();CL.out=false;
   if(had){clFresh();clMsg('Saíste. Os lutadores ficam guardados na tua conta online. Volta a entrar para os ver.')}
   else clMsg('Saíste. Os lutadores continuam guardados neste browser.');
 });
@@ -3627,7 +3636,10 @@ function showLogin(m,back){
   if(back!==undefined)LGN.back=!!back;
   $('lg-guest').textContent=LGN.back?'Voltar':'Continuar como convidado';
   $('lg-guesthint').hidden=LGN.back;
-  lgMode(m||'in');show('s-login');
+  lgMode(m||'in');
+  const forced=hadLogin()&&!(CL&&CL.user)&&!LGN.back&&LGN.mode==='in';
+  if(forced){$('lg-guestbox').hidden=true;$('lg-title').textContent=NT('A tua sessão terminou','Your session ended');$('lg-lead').textContent=NT('Entra outra vez para continuares a guardar o teu progresso na conta online.','Sign in again to keep saving your progress to the online account.')}
+  show('s-login');
 }
 function lgDone(){
   LGN.recov=false;LGN.setup=false;LGN.needNick=false;
@@ -3740,8 +3752,10 @@ $('cl-pwsave').addEventListener('click',async()=>{
   $('cl-pw1').value='';$('cl-pwbox').hidden=true;$('cl-pw').hidden=false;
   clMsg('Palavra-passe guardada. Já podes entrar com email e palavra-passe.');
 });
+function hadLogin(){try{return localStorage.getItem('cc-had-login')==='1'}catch(e){return false}}
 function needLogin(){
   if(!window.CC_CLOUD)return false;
+  if(hadLogin()){try{for(let i=0;i<localStorage.length;i++){if(/^sb-.*-auth-token$/.test(localStorage.key(i)))return false}}catch(e){}if(!/access_token|refresh_token|[?&#]code=|type=(recovery|signup|magiclink|invite|email)|error_code/.test(location.hash+location.search))return true}
   try{if(localStorage.getItem('cc-guest')==='1')return false}catch(e){}
   try{for(let i=0;i<localStorage.length;i++){if(/^sb-.*-auth-token$/.test(localStorage.key(i)))return false}}catch(e){}
   if(/access_token|refresh_token|[?&#]code=|type=(recovery|signup|magiclink|invite|email)|error_code/.test(location.hash+location.search))return false;
