@@ -3549,13 +3549,16 @@ function lsRender(){
   if(fd.length)h+='<h3 class="gh" style="margin-top:22px">Últimos duelos</h3><ul class="lg-feed">'+fd.map(d=>'<li><strong>'+esc(d.an)+'</strong>'+(d.a===uid?' (tu)':'')+' '+(d.won?'venceu':'perdeu contra')+' <strong>'+esc(d.bn)+'</strong>'+(d.b===uid?' (tu)':'')+' <small>'+fmtDT(Date.parse(d.created_at))+'</small></li>').join('')+'</ul>';
   const fa=h.indexOf('<!--FR-->'),fb=h.indexOf('<!--/FR-->'),fch=h.slice(fa+9,fb),rest=h.slice(0,fa)+h.slice(fb+10);
   const nin=LS.fr?LS.fr.list.filter(x=>x.status==='in').length:0;
-  const tabs='<div class="row" role="tablist" style="margin-bottom:14px"><button class="btn small'+(LS.tab==='liga'?'':' ghost')+'" role="tab" aria-selected="'+(LS.tab==='liga')+'" data-ls="tab" data-t="liga">Liga</button><button class="btn small'+(LS.tab==='amigos'?'':' ghost')+'" role="tab" aria-selected="'+(LS.tab==='amigos')+'" data-ls="tab" data-t="amigos">Amigos'+(nin?' ('+nin+')':'')+'</button><button class="btn small'+(LS.tab==='torneios'?'':' ghost')+'" role="tab" aria-selected="'+(LS.tab==='torneios')+'" data-ls="tab" data-t="torneios">Torneios</button></div>';
+  const tabs='<div class="row" role="tablist" style="margin-bottom:14px"><button class="btn small'+(LS.tab==='liga'?'':' ghost')+'" role="tab" aria-selected="'+(LS.tab==='liga')+'" data-ls="tab" data-t="liga">Liga</button><button class="btn small'+(LS.tab==='amigos'?'':' ghost')+'" role="tab" aria-selected="'+(LS.tab==='amigos')+'" data-ls="tab" data-t="amigos">Amigos'+(nin?' ('+nin+')':'')+'</button><button class="btn small'+(LS.tab==='torneios'?'':' ghost')+'" role="tab" aria-selected="'+(LS.tab==='torneios')+'" data-ls="tab" data-t="torneios">Torneios</button><button class="btn small'+(LS.tab==='ligas'?'':' ghost')+'" role="tab" aria-selected="'+(LS.tab==='ligas')+'" data-ls="tab" data-t="ligas">'+NT('Ligas privadas','Private leagues')+'</button></div>';
   const h2=document.querySelector('#s-league h2'),ld=document.querySelector('#s-league .lead');
-  if(h2)h2.textContent=LS.tab==='amigos'?'Amigos':LS.tab==='torneios'?'Torneios':'Liga';
-  if(ld)ld.textContent=LS.tab==='torneios'?'Cria um torneio de 4 ou 8 jogadores, partilha o código e vê quem fica com o título.':LS.tab==='amigos'?'Adiciona amigos com o código deles e luta contra os lutadores que eles partilham. As lutas amigáveis não dão XP nem pontos.':'Entra com um dos teus lutadores. Os outros jogadores podem desafiá-lo e tu podes desafiar os deles. Os duelos são automáticos, mesmo que o dono não esteja online.';
+  if(h2)h2.textContent=LS.tab==='amigos'?'Amigos':LS.tab==='torneios'?'Torneios':LS.tab==='ligas'?NT('Ligas privadas','Private leagues'):'Liga';
+  if(ld)ld.textContent=LS.tab==='ligas'?NT('Cria uma liga só para ti e para os teus amigos, partilha o código e vê quem lidera a semana. Cada conta pode estar em 3 ligas, com até 20 pessoas.','Create a league just for you and your friends, share the code and see who leads the week. Each account can be in 3 leagues, with up to 20 people.'):LS.tab==='torneios'?'Cria um torneio de 4 ou 8 jogadores, partilha o código e vê quem fica com o título.':LS.tab==='amigos'?'Adiciona amigos com o código deles e luta contra os lutadores que eles partilham. As lutas amigáveis não dão XP nem pontos.':'Entra com um dos teus lutadores. Os outros jogadores podem desafiá-lo e tu podes desafiar os deles. Os duelos são automáticos, mesmo que o dono não esteja online.';
   const keep=($('fr-code')||{}).value||'',pm=($('fr-me')||{}).value,pt=($('fr-them')||{}).value;
   const keepT={n:($('tn-name')||{}).value,s:($('tn-size')||{}).value,m:($('tn-me')||{}).value,c:($('tn-code')||{}).value};
-  el.innerHTML=tabs+(LS.tab==='torneios'?tnHtml():LS.tab==='amigos'?fch:rest);
+  const keepPl={n:($('pl-name')||{}).value,c:($('pl-code')||{}).value};
+  el.innerHTML=tabs+(LS.tab==='ligas'?plHtml():LS.tab==='torneios'?tnHtml():LS.tab==='amigos'?fch:rest);
+  if($('pl-name')&&keepPl.n!==undefined)$('pl-name').value=keepPl.n;
+  if($('pl-code')&&keepPl.c!==undefined)$('pl-code').value=keepPl.c;
   if($('tn-name')&&keepT.n!==undefined)LS.tn.name=keepT.n,$('tn-name').value=keepT.n;
   if($('tn-size')&&keepT.s!==undefined)$('tn-size').value=keepT.s;
   if($('tn-me')&&keepT.m!==undefined)$('tn-me').value=keepT.m;
@@ -3569,7 +3572,8 @@ $('lg-body').addEventListener('click',async e=>{
   const b=e.target.closest('[data-ls]');if(!b||b.disabled)return;
   const a=b.dataset.ls;
   if(a==='acc')renderAccount();
-  else if(a==='tab'){LS.tab=b.dataset.t==='amigos'?'amigos':b.dataset.t==='torneios'?'torneios':'liga';lsRender();if(LS.tab==='torneios')tnLoad()}
+  else if(a==='tab'){LS.tab=b.dataset.t==='amigos'?'amigos':b.dataset.t==='torneios'?'torneios':b.dataset.t==='ligas'?'ligas':'liga';lsRender();if(LS.tab==='torneios')tnLoad();if(LS.tab==='ligas')plLoad()}
+  else if(a&&a.slice(0,2)==='pl')plAct(a,b)
   else if(a==='tback'){LS.tn.sel=null;LS.tn.detail=null;lsRender()}
   else if(a==='topen')await tnOpenDetail(+b.dataset.id)
   else if(a==='twatch')tnWatch(+b.dataset.r,+b.dataset.m)
@@ -3656,6 +3660,75 @@ capUse('downloads').then(d=>{
   if(!d&&window.CC_CLOUD)d={save:({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return Promise.resolve({status:'saved'})}};
   CAPS.downloads=d;if(!d)$('bk-save').hidden=true;
 });
+
+
+/* ===== ligas privadas ===== */
+const PL={list:[],sel:null,board:null,scope:'week',msg:'',err:'',busy:false,loading:false,kick:''};
+const PL_ERR={login:NT('Entra na tua conta.','Sign in to your account.'),bad_name:NT('O nome da liga precisa de 3 a 24 caracteres.','The league name needs 3 to 24 characters.'),limit:NT('Já estás em 3 ligas. Sai de uma para entrares noutra.','You are already in 3 leagues. Leave one to join another.'),not_found:NT('Não encontrei nenhuma liga com esse código.','No league found with that code.'),already:NT('Já estás nessa liga.','You are already in that league.'),full:NT('Essa liga já tem 20 pessoas.','That league already has 20 people.'),not_member:NT('Já não estás nessa liga.','You are no longer in that league.'),not_owner:NT('Só o criador da liga pode fazer isso.','Only the league creator can do that.'),net:NT('Não foi possível ligar ao servidor.','Could not reach the server.')};
+async function plLoad(){
+  if(!(CL&&CL.on&&CL.user))return;
+  PL.loading=true;plRender();
+  try{const r=await CL.sb.rpc('pl_list');PL.list=Array.isArray(r&&r.data)?r.data:[];
+    if(PL.sel&&!PL.list.some(x=>x.id===PL.sel)){PL.sel=null;PL.board=null}
+    if(PL.sel)await plBoard(PL.sel,true)}catch(e){PL.err='net'}
+  PL.loading=false;plRender();
+}
+async function plBoard(id,quiet){
+  try{const r=await CL.sb.rpc('pl_board',{p_id:id});const v=r&&r.data;
+    if(v&&v.err){PL.err=v.err;PL.sel=null;PL.board=null}else if(v){PL.sel=id;PL.board=v;PL.err=''}
+  }catch(e){PL.err='net'}
+  if(!quiet)plRender();
+}
+function plRender(){if(LS.tab==='ligas')lsRender()}
+function plHtml(){
+  if(!(CL&&CL.on&&CL.user))return '<div class="panel"><p>'+NT('Entra na tua conta online para usares ligas privadas.','Sign in to your online account to use private leagues.')+'</p></div>';
+  let h='';
+  if(PL.err)h+='<p class="err" role="alert">'+esc(PL_ERR[PL.err]||PL_ERR.net)+'</p>';
+  if(PL.msg)h+='<p class="msg" role="status">'+esc(PL.msg)+'</p>';
+  if(PL.sel&&PL.board){
+    const b=PL.board,rows=(PL.scope==='week'?b.week:b.pts)||[];
+    h+='<div class="row" style="margin-bottom:10px"><button class="btn ghost small" data-ls="plback">'+NT('Voltar','Back')+'</button></div>';
+    h+='<div class="panel"><h3>'+esc(b.name)+'</h3><p>'+NT('Código da liga: ','League code: ')+'<strong>'+esc(b.code)+'</strong> <button class="btn ghost small" data-ls="plcopy" data-c="'+esc(b.code)+'">'+NT('Copiar','Copy')+'</button></p><p class="msg" style="margin:0">'+NT('Dá este código a quem queres na liga. Só quem entrou vê o ranking.','Give this code to whoever you want in the league. Only members see the ranking.')+'</p></div>';
+    h+='<div class="row" role="tablist" style="margin:14px 0 10px"><button class="btn small'+(PL.scope==='week'?'':' ghost')+'" role="tab" aria-selected="'+(PL.scope==='week')+'" data-ls="plscope" data-s="week">'+NT('Semana','This week')+'</button><button class="btn small'+(PL.scope==='pts'?'':' ghost')+'" role="tab" aria-selected="'+(PL.scope==='pts')+'" data-ls="plscope" data-s="pts">'+NT('De sempre','All time')+'</button><button class="btn ghost small" data-ls="plreload"'+(PL.loading?' disabled':'')+'>'+NT('Atualizar','Refresh')+'</button></div>';
+    h+='<div class="lg-list">'+rows.map((r,i)=>'<div class="lg-r'+(r.me?' me':'')+'"><div class="lg-rk">'+(i+1)+'</div><div><h3>'+(r.nk?'<small class="rk-acc">'+esc(r.nk)+' ·</small> ':'')+esc(r.n)+' <small>'+NT('nível ','level ')+(+r.lv||1)+'</small></h3><small>'+(+r.p||0)+' pts · '+(+r.w||0)+NT(' vitórias',' wins')+'</small></div>'+
+      '<div class="go">'+(b.owner&&r.u?(PL.kick===r.u?'<button class="btn small" data-ls="plkickyes" data-u="'+esc(r.u)+'">'+NT('Sim, remover','Yes, remove')+'</button><button class="btn ghost small" data-ls="plkickno">'+NT('Cancelar','Cancel')+'</button>':'<button class="btn ghost small" data-ls="plkick" data-u="'+esc(r.u)+'">'+NT('Remover','Remove')+'</button>'):'')+'</div></div>').join('')+'</div>';
+    h+='<div class="row" style="margin-top:14px"><button class="btn ghost small" data-ls="plleave" data-id="'+esc(PL.sel)+'">'+NT('Sair da liga','Leave league')+'</button></div>';
+    if(PL.leave===PL.sel)h+='<p class="msg">'+NT('Tens a certeza? Podes voltar a entrar com o código.','Are you sure? You can join again with the code.')+' <button class="btn small" data-ls="plleaveyes" data-id="'+esc(PL.sel)+'">'+NT('Sim, sair','Yes, leave')+'</button> <button class="btn ghost small" data-ls="plleaveno">'+NT('Cancelar','Cancel')+'</button></p>';
+    return h;
+  }
+  h+='<div class="panel"><h3>'+NT('As tuas ligas','Your leagues')+'</h3>';
+  if(PL.loading&&!PL.list.length)h+='<p class="msg">'+NT('A carregar...','Loading...')+'</p>';
+  else if(!PL.list.length)h+='<p class="msg" style="margin:0">'+NT('Ainda não estás em nenhuma liga privada.','You are not in any private league yet.')+'</p>';
+  else h+='<div class="lg-list">'+PL.list.map(x=>'<div class="lg-r" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>'+esc(x.name)+'</h3><small>'+(+x.n||0)+NT(' pessoas',' people')+' · '+esc(x.code)+(x.owner?' · '+NT('criador','creator'):'')+'</small></div><div class="go"><button class="btn small" data-ls="plopen" data-id="'+esc(x.id)+'">'+NT('Abrir','Open')+'</button></div></div>').join('')+'</div>';
+  h+='</div>';
+  h+='<div class="panel" style="margin-top:14px"><h3>'+NT('Criar uma liga','Create a league')+'</h3><div class="row"><input id="pl-name" type="text" maxlength="24" autocomplete="off" placeholder="'+esc(NT('Nome da liga','League name'))+'" aria-label="'+esc(NT('Nome da liga','League name'))+'"><button class="btn small" data-ls="plcreate"'+(PL.busy?' disabled':'')+'>'+NT('Criar','Create')+'</button></div></div>';
+  h+='<div class="panel" style="margin-top:14px"><h3>'+NT('Entrar numa liga','Join a league')+'</h3><div class="row"><input id="pl-code" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="'+esc(NT('Código da liga','League code'))+'" aria-label="'+esc(NT('Código da liga','League code'))+'"><button class="btn small" data-ls="pljoin"'+(PL.busy?' disabled':'')+'>'+NT('Entrar','Join')+'</button></div></div>';
+  return h;
+}
+async function plAct(a,b){
+  if(a==='plback'){PL.sel=null;PL.board=null;PL.leave=null;PL.kick='';PL.msg='';PL.err='';plRender();plLoad();return}
+  if(a==='plscope'){PL.scope=b.dataset.s==='pts'?'pts':'week';plRender();return}
+  if(a==='plreload'){PL.loading=true;plRender();await plBoard(PL.sel,true);PL.loading=false;plRender();return}
+  if(a==='plopen'){PL.msg='';PL.err='';PL.leave=null;PL.kick='';await plBoard(b.dataset.id);return}
+  if(a==='plcopy'){try{await navigator.clipboard.writeText(b.dataset.c);PL.msg=NT('Código copiado.','Code copied.')}catch(e){PL.msg=NT('Seleciona o código e copia-o à mão.','Select the code and copy it by hand.')}plRender();return}
+  if(a==='plleave'){PL.leave=PL.sel;plRender();return}
+  if(a==='plleaveno'){PL.leave=null;plRender();return}
+  if(a==='plkick'){PL.kick=b.dataset.u;plRender();return}
+  if(a==='plkickno'){PL.kick='';plRender();return}
+  if(PL.busy)return;
+  PL.busy=true;PL.err='';PL.msg='';plRender();
+  try{
+    if(a==='plcreate'){const nm=(($('pl-name')||{}).value||'').trim();const r=await CL.sb.rpc('pl_create',{p_name:nm});const v=r&&r.data;
+      if(v&&v.ok){PL.msg=NT('Liga criada. Código: ','League created. Code: ')+v.code;await plLoad();await plBoard(v.id,true)}else PL.err=(v&&v.err)||'net'}
+    else if(a==='pljoin'){const cd=(($('pl-code')||{}).value||'').trim();const r=await CL.sb.rpc('pl_join',{p_code:cd});const v=r&&r.data;
+      if(v&&v.ok){PL.msg=NT('Entraste na liga.','You joined the league.');await plLoad();await plBoard(v.id,true)}else PL.err=(v&&v.err)||'net'}
+    else if(a==='plleaveyes'){const r=await CL.sb.rpc('pl_leave',{p_id:b.dataset.id});const v=r&&r.data;PL.leave=null;
+      if(v&&v.ok){PL.sel=null;PL.board=null;PL.msg=NT('Saíste da liga.','You left the league.');await plLoad()}else PL.err=(v&&v.err)||'net'}
+    else if(a==='plkickyes'){const u=b.dataset.u;const r=await CL.sb.rpc('pl_kick',{p_id:PL.sel,p_user:u});const v=r&&r.data;PL.kick='';
+      if(v&&v.ok){PL.msg=NT('Pessoa removida da liga.','Person removed from the league.');await plBoard(PL.sel,true)}else PL.err=(v&&v.err)||'net'}
+  }catch(e){PL.err='net'}
+  PL.busy=false;plRender();
+}
 
 /* ===== nuvem (Supabase) ===== */
 const SRC=(()=>{try{const q=new URLSearchParams(location.search),g=k=>String(q.get(k)||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40);const src=g('utm_source')||g('src');if(!src)return null;return{src:src.slice(0,30),med:g('utm_medium').slice(0,30)||null,camp:g('utm_campaign')||null}}catch(e){return null}})();
