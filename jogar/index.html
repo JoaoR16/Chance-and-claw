@@ -560,6 +560,26 @@ body.sk .panel,body.sk .create>div:first-child{background-image:url("data:image/
 body.sk .right-h::after,body.sk .panel h2::after{content:"";display:block;height:10px;margin:6px 0 10px;background:linear-gradient(90deg,#b99a62,transparent) 0 50%/60% 1px no-repeat}
 body.sk .btn:not(.ghost):hover{filter:brightness(1.1);transform:translateY(-1px)}
 body.sk .btn:not(.ghost):active{transform:translateY(3px);box-shadow:0 2px 0 #3b0f06}
+/* ---- Menu v45 ---- */
+#tabs{display:flex;gap:4px;margin:-6px 0 22px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs .tab{display:inline-flex;align-items:center;gap:8px;flex:none;background:none;border:0;border-bottom:3px solid transparent;color:#e6d4b4;font:700 13px/1 Cinzel,serif;letter-spacing:.12em;text-transform:uppercase;padding:12px 16px;cursor:pointer;margin-bottom:-1px;transition:color .15s,border-color .15s,background .15s}
+#tabs .tab[hidden]{display:none}
+#tabs .tab:hover{color:#fff2d6;background:rgba(255,210,122,.08)}
+#tabs .tab[aria-current="page"]{color:#ffd27a;border-bottom-color:#ffd27a}
+#tabs .tab:focus-visible{outline:2px solid #ffd27a;outline-offset:-2px}
+#tabs .tab:last-child{margin-left:auto}
+#tabs[hidden]{display:none}
+@media (max-width:700px){
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;gap:0;border:0;border-top:2px solid #b99a62;background:linear-gradient(180deg,#2b1a0f,#1a0f0a);padding:0 max(0px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(0px,env(safe-area-inset-left,0px));box-shadow:0 -6px 18px rgba(0,0,0,.5);overflow:hidden}
+#tabs .tab{flex:1 1 0;min-width:0;flex-direction:column;gap:4px;padding:9px 1px 8px;font-size:8.5px;letter-spacing:0;border-bottom:0;border-top:3px solid transparent;margin:0;text-align:center}
+#tabs .tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs .tab svg{width:22px;height:22px}
+#tabs .tab:last-child{margin-left:0}
+#tabs .tab[aria-current="page"]{border-top-color:#ffd27a;border-bottom-color:transparent;background:rgba(255,210,122,.1)}
+body.sk{padding-bottom:84px}
+#toast{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+}
 </style><script>window.CC_CLOUD={url:"https://ulwxnharicpevojoerff.supabase.co",key:"sb_publishable_5TK0S386gpVHezHm7ZydQQ_rWi9VWua",google:false};</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gmSkA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0c9a0"/><stop offset=".55" stop-color="#d89e72"/><stop offset="1" stop-color="#a86a45"/></linearGradient><linearGradient id="gmSkB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2b48c"/><stop offset=".55" stop-color="#bf8559"/><stop offset="1" stop-color="#8a5636"/></linearGradient><linearGradient id="gmBr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0a0"/><stop offset=".5" stop-color="#c98a2c"/><stop offset="1" stop-color="#7a4a14"/></linearGradient><linearGradient id="gmLe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4a26"/><stop offset="1" stop-color="#4a2410"/></linearGradient><linearGradient id="gmSh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient><linearGradient id="gmSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f7fb"/><stop offset=".45" stop-color="#b7bfca"/><stop offset="1" stop-color="#6f7886"/></linearGradient><linearGradient id="gmWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a87444"/><stop offset=".6" stop-color="#6b4423"/><stop offset="1" stop-color="#43290f"/></linearGradient><linearGradient id="gmFire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#ff8c2a"/><stop offset="1" stop-color="#c8281a"/></linearGradient><pattern id="gmArch" width="48" height="100" patternUnits="userSpaceOnUse"><rect width="48" height="100" fill="#b17a47"/><path d="M7 100V46Q7 18 24 18Q41 18 41 46V100Z" fill="#2a140c"/><path d="M7 46Q7 18 24 18Q41 18 41 46" fill="none" stroke="#e9b982" stroke-width="2.5"/></pattern><linearGradient id="gmSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a066"/><stop offset="1" stop-color="#8a5a2c"/></linearGradient></defs></svg>
@@ -570,8 +590,9 @@ body.sk .btn:not(.ghost):active{transform:translateY(3px);box-shadow:0 2px 0 #3b
       <p class="tagline">Os combates são automáticos. A sorte decide como o lutador evolui.</p>
       <p class="evtag" id="evtag"></p>
     </div>
-    <nav class="row"><button class="btn ghost small" id="btn-lang" type="button"></button><button class="btn ghost small" id="btn-acc" hidden>A tua conta</button><button class="btn ghost small" id="btn-league" hidden>Liga</button><button class="btn ghost small" id="btn-friends" hidden>Amigos</button><button class="btn ghost small" id="btn-rank" hidden>Rankings</button><button class="btn ghost small" id="btn-hist" hidden>Histórico</button><button class="btn ghost small" id="btn-guide">Guia</button><div class="langbox setbox" id="setbox"><button type="button" class="lb-cur" aria-haspopup="true" aria-expanded="false" aria-label="Definições" title="Definições"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.5 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.5 2.5h4l.5-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></svg></button><div class="lb-menu" hidden><button type="button" class="lb-it" id="btn-snd" role="switch" aria-checked="true"><span>Som</span><span class="sw" aria-hidden="true"></span></button><button type="button" class="lb-it" id="btn-rep"><span>Denunciar nome</span></button></div></div></nav>
+    <nav class="row"><button class="btn ghost small" id="btn-lang" type="button"></button><div class="langbox setbox" id="setbox"><button type="button" class="lb-cur" aria-haspopup="true" aria-expanded="false" aria-label="Definições" title="Definições"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.5 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.5 2.5h4l.5-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></svg></button><div class="lb-menu" hidden><button type="button" class="lb-it" id="btn-snd" role="switch" aria-checked="true"><span>Som</span><span class="sw" aria-hidden="true"></span></button><button type="button" class="lb-it" id="btn-rep"><span>Denunciar nome</span></button></div></div></nav>
   </header>
+  <nav id="tabs" aria-label="Menu principal"><button type="button" class="tab" id="btn-play" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3l6.5 6.5-3 3L11.5 6zM3 21l6-2 7-7-4-4-7 7z"/></svg><span>Jogar</span></button><button type="button" class="tab" id="btn-league" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4"/></svg><span>Liga</span></button><button type="button" class="tab" id="btn-friends" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14h1a4 4 0 0 1 4 4v1"/></svg><span>Amigos</span></button><button type="button" class="tab" id="btn-rank" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12h4v8M10 20V5h4v15M15 20v-6h4v6M3 20h18"/></svg><span>Rankings</span></button><button type="button" class="tab" id="btn-hist" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 2"/></svg><span>Histórico</span></button><button type="button" class="tab" id="btn-guide"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13"/></svg><span>Guia</span></button><button type="button" class="tab" id="btn-acc" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Conta</span></button></nav>
 
   <section id="s-login" hidden>
     <div class="panel" style="max-width:440px;margin:12px auto">
@@ -1482,13 +1503,17 @@ function show(id){
   ['s-login','s-account','s-create','s-hub','s-fight','s-guide','s-history','s-league','s-rank','s-tut'].forEach(x=>{$(x).hidden=x!==id});
   if(id!=='s-guide'&&id!=='s-history'&&id!=='s-league'&&id!=='s-rank'&&id!=='s-tut'&&id!=='s-login')lastScreen=id;
   $('btn-lang').hidden=id==='s-fight';
-  $('btn-acc').hidden=!(ACC&&ACC.chars.length)||id==='s-fight'||id==='s-account';
-  $('btn-guide').hidden=id==='s-fight'||id==='s-guide';
-  $('btn-league').hidden=!(ACC&&ACC.chars.length)||id==='s-fight'||id==='s-league'||id==='s-create';
-  $('btn-friends').hidden=!(window.CC_CLOUD&&ACC&&ACC.chars.length)||id==='s-fight'||id==='s-league'||id==='s-create';
-  $('btn-rank').hidden=!(window.CC_CLOUD&&ACC&&ACC.chars.length)||id==='s-fight'||id==='s-rank'||id==='s-create';
-  $('btn-hist').hidden=!S||id==='s-fight'||id==='s-create'||id==='s-history';
-  if(id==='s-tut'||id==='s-login')['btn-acc','btn-hist','btn-league','btn-friends','btn-rank','btn-guide'].forEach(b=>{$(b).hidden=true});
+  const hasC=!!(ACC&&ACC.chars.length),off=id==='s-fight'||id==='s-tut'||id==='s-login';
+  $('tabs').hidden=off;
+  $('btn-play').hidden=off||id==='s-create'||!hasC;
+  $('btn-acc').hidden=off||!hasC;
+  $('btn-guide').hidden=off;
+  $('btn-league').hidden=off||id==='s-create'||!hasC;
+  $('btn-friends').hidden=off||id==='s-create'||!(window.CC_CLOUD&&hasC);
+  $('btn-rank').hidden=off||id==='s-create'||!(window.CC_CLOUD&&hasC);
+  $('btn-hist').hidden=off||id==='s-create'||!S;
+  const cur={'s-hub':'btn-play','s-account':'btn-acc','s-rank':'btn-rank','s-history':'btn-hist','s-guide':'btn-guide','s-league':(()=>{try{return LS.tab==='amigos'}catch(e){return false}})()?'btn-friends':'btn-league'}[id];
+  document.querySelectorAll('#tabs .tab').forEach(t=>{if(t.id===cur)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
   refreshSnd();
   const ev=curEv();$('evtag').textContent='Evento de hoje: '+ev.nome+'. '+ev.desc+(seasonOn('natal')?' '+NT('Natal: +25% de XP, neve e o Colosso do Gelo à espera.','Christmas: +25% XP, snow and the Frost Colossus awaits.'):'');
 }
@@ -1825,6 +1850,7 @@ $('in-acc').addEventListener('change',async()=>{
   ACC.name=want;saveAcc();$('in-acc').value=want;$('cl-msg').textContent='';nickPrev=want;
   CL.sb.auth.updateUser({data:{nickname:want}}).then(r=>{if(r&&r.data&&r.data.user)CL.user=r.data.user}).catch(()=>{})
 });
+$('btn-play').addEventListener('click',()=>{if(busy)return;if(S&&S.f)renderHub();else if(ACC&&ACC.chars.length)renderAccount()});
 $('btn-acc').addEventListener('click',()=>{if(!busy){delIdx=-1;renderAccount()}});
 
 const SVGNS='http://www.w3.org/2000/svg';
