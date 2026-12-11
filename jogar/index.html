@@ -3288,8 +3288,8 @@ function lgOpen(){
 }
 $('btn-league').addEventListener('click',()=>{if(!busy){LS.tab='liga';lgOpen()}});
 
-const RK={data:null,loading:false,err:'',b:'wins',min:20};
-const RK_B=[['wins','Mais vitórias'],['level','Maior nível'],['ratio','Melhor rácio'],['losses','Os mais azarados']];
+const RK={data:null,loading:false,err:'',b:'week',min:20};
+const RK_B=[['week',NT('Semana','This week')],['pts',NT('Pontos','Points')],['wins','Mais vitórias'],['level','Maior nível'],['ratio','Melhor rácio'],['losses','Os mais azarados']];
 async function rkLoad(){
   if(!(window.CC_CLOUD&&CL&&CL.user)){rkRender();return}
   RK.loading=true;RK.err='';rkRender();
@@ -3300,16 +3300,16 @@ async function rkLoad(){
 function rkHtml(){
   if(!(window.CC_CLOUD&&CL&&CL.user))return '<div class="panel"><p>Inicia sessão com a tua conta online para veres os rankings.</p></div>';
   let h='<div class="row" role="tablist" style="margin-bottom:12px">'+RK_B.map(x=>'<button class="btn small'+(RK.b===x[0]?'':' ghost')+'" role="tab" aria-selected="'+(RK.b===x[0])+'" data-rk="b" data-b="'+x[0]+'">'+x[1]+'</button>').join('')+'<button class="btn ghost small" data-rk="r"'+(RK.loading?' disabled':'')+'>Atualizar</button></div>';
-  h+='<p class="msg rk-note" style="margin:0 0 10px">'+(RK.b==='ratio'?(EN?'Win/loss ratio, for fighters with at least '+(RK.min||20)+' counted fights.':'Rácio vitórias/derrotas, só para lutadores com pelo menos '+(RK.min||20)+' combates contados.'):RK.b==='losses'?(EN?'For a laugh: the unluckiest fighters in the arena.':'Para rir: os lutadores mais azarados da arena.'):(EN?'Normal, challenge and tournament fights count. Friendly duels and imported rivals do not.':'Contam os combates normais, o desafio diário e o torneio. Lutas com amigos e rivais importados não contam.'))+'</p>';
+  h+='<p class="msg rk-note" style="margin:0 0 10px">'+(RK.b==='week'?NT('Pontos desta semana (reinicia à segunda-feira). Vitória fácil 1, normal 2, difícil 3. Em empate, conta a média por vitória.','Points this week (resets on Monday). Easy win 1, normal 2, hard 3. Ties go to the best average per win.'):RK.b==='pts'?NT('Total de pontos de sempre, desde que a pontuação começou. Vitória fácil 1, normal 2, difícil 3.','All-time points since scoring started. Easy win 1, normal 2, hard 3.'):RK.b==='ratio'?(EN?'Win/loss ratio, for fighters with at least '+(RK.min||20)+' counted fights.':'Rácio vitórias/derrotas, só para lutadores com pelo menos '+(RK.min||20)+' combates contados.'):RK.b==='losses'?(EN?'For a laugh: the unluckiest fighters in the arena.':'Para rir: os lutadores mais azarados da arena.'):(EN?'Normal, challenge and tournament fights count. Friendly duels and imported rivals do not.':'Contam os combates normais, o desafio diário e o torneio. Lutas com amigos e rivais importados não contam.'))+'</p>';
   if(RK.loading&&!RK.data)return h+'<p class="msg rk-note">A carregar...</p>';
   if(RK.err&&!RK.data)return h+'<p class="err" role="alert">Não foi possível carregar os rankings agora.</p>';
   const rows=(RK.data&&RK.data[RK.b])||[];
   if(!rows.length)return h+'<p class="msg rk-note">Ainda não há resultados neste ranking. Luta para aparecer aqui.</p>';
   h+='<div class="lg-list">'+rows.map((r,i)=>{
     const ratio=r.l?(r.w/r.l).toFixed(2):(r.w?(+r.w)+'.00':'0.00');
-    const big=RK.b==='wins'?(+r.w||0)+(EN?' W':' V'):RK.b==='losses'?(+r.l||0)+(EN?' L':' D'):RK.b==='level'?(EN?'Lv ':'Nív. ')+(+r.lv||1):ratio;
+    const big=(RK.b==='week'||RK.b==='pts')?(+r.p||0)+' '+NT('pts','pts'):RK.b==='wins'?(+r.w||0)+(EN?' W':' V'):RK.b==='losses'?(+r.l||0)+(EN?' L':' D'):RK.b==='level'?(EN?'Lv ':'Nív. ')+(+r.lv||1):ratio;
     const dz=(!r.me&&r.u)?'<br><button type="button" class="btn small" data-rk="d" data-id="'+esc(r.u)+'" data-fn="'+esc(r.n)+'"'+(RK.busy?' disabled':'')+'>'+(EN?'Challenge':'Desafiar')+'</button>':'';
-    return '<div class="lg-r'+(r.me?' me':'')+'"><div class="lg-rk">'+(i+1)+'</div><div><h3>'+(r.nk?'<small class="rk-acc">'+esc(r.nk)+' ·</small> ':'')+esc(r.n)+' <small>'+(EN?'level ':'nível ')+(+r.lv||1)+'</small></h3><small>'+(+r.w||0)+(EN?'W ':'V ')+(+r.l||0)+(EN?'L':'D')+' · '+(EN?'ratio ':'rácio ')+ratio+'</small></div><div class="go"><strong>'+big+'</strong>'+dz+'</div></div>';
+    return '<div class="lg-r'+(r.me?' me':'')+'"><div class="lg-rk">'+(i+1)+'</div><div><h3>'+(r.nk?'<small class="rk-acc">'+esc(r.nk)+' ·</small> ':'')+esc(r.n)+' <small>'+(EN?'level ':'nível ')+(+r.lv||1)+'</small></h3><small>'+((RK.b==='week'||RK.b==='pts')?(+r.w||0)+(EN?' wins · avg ':' vitórias · média ')+((+r.w)?((+r.p||0)/(+r.w)).toFixed(1):'0.0'):(+r.w||0)+(EN?'W ':'V ')+(+r.l||0)+(EN?'L':'D')+' · '+(EN?'ratio ':'rácio ')+ratio)+'</small></div><div class="go"><strong>'+big+'</strong>'+dz+'</div></div>';
   }).join('')+'</div>';
   return h;
 }
