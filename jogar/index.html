@@ -580,6 +580,7 @@ body.sk .btn:not(.ghost):active{transform:translateY(3px);box-shadow:0 2px 0 #3b
 body.sk{padding-bottom:84px}
 #toast{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
 }
+.soc{position:relative;margin-top:12px}.soc h3{margin:0}.soc-x{position:absolute;top:6px;right:8px;background:none;border:0;font-size:22px;line-height:1;color:var(--mut,#7a6a4f);cursor:pointer;padding:4px 8px}
 </style><script>window.CC_CLOUD={url:"https://ulwxnharicpevojoerff.supabase.co",key:"sb_publishable_5TK0S386gpVHezHm7ZydQQ_rWi9VWua",google:false};</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script></head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gmSkA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0c9a0"/><stop offset=".55" stop-color="#d89e72"/><stop offset="1" stop-color="#a86a45"/></linearGradient><linearGradient id="gmSkB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2b48c"/><stop offset=".55" stop-color="#bf8559"/><stop offset="1" stop-color="#8a5636"/></linearGradient><linearGradient id="gmBr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0a0"/><stop offset=".5" stop-color="#c98a2c"/><stop offset="1" stop-color="#7a4a14"/></linearGradient><linearGradient id="gmLe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4a26"/><stop offset="1" stop-color="#4a2410"/></linearGradient><linearGradient id="gmSh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient><linearGradient id="gmSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f7fb"/><stop offset=".45" stop-color="#b7bfca"/><stop offset="1" stop-color="#6f7886"/></linearGradient><linearGradient id="gmWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a87444"/><stop offset=".6" stop-color="#6b4423"/><stop offset="1" stop-color="#43290f"/></linearGradient><linearGradient id="gmFire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#ff8c2a"/><stop offset="1" stop-color="#c8281a"/></linearGradient><pattern id="gmArch" width="48" height="100" patternUnits="userSpaceOnUse"><rect width="48" height="100" fill="#b17a47"/><path d="M7 100V46Q7 18 24 18Q41 18 41 46V100Z" fill="#2a140c"/><path d="M7 46Q7 18 24 18Q41 18 41 46" fill="none" stroke="#e9b982" stroke-width="2.5"/></pattern><linearGradient id="gmSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a066"/><stop offset="1" stop-color="#8a5a2c"/></linearGradient></defs></svg>
@@ -1596,8 +1597,8 @@ function statRows(f){
   return '<dl class="stats">'+
   '<div><dt>Vida</dt><dd>'+s.vida+'<small>'+d.maxHp+' PV</small></dd></div>'+
   '<div><dt>Força</dt><dd>'+s.forca+'<small>+'+d.bonus+' dano</small></dd></div>'+
-  '<div><dt>Agilidade</dt><dd>'+s.agi+'<small>'+Math.round(d.dodge*100)+'% esquiva</small></dd></div>'+
-  '<div><dt>Velocidade</dt><dd>'+s.vel+'<small>ritmo '+(100/d.cd).toFixed(1)+'</small></dd></div></dl>';
+  '<div><dt>Agilidade</dt><dd>'+s.agi+'<small>'+Math.round(d.dodge*100)+'% esquiva'+(s.agi>=50?NT(' · máx.',' · max'):'')+'</small></dd></div>'+
+  '<div><dt>Velocidade</dt><dd>'+s.vel+'<small>ritmo '+(100/d.cd).toFixed(1)+(s.vel>=50?NT(' · máx.',' · max'):'')+'</small></dd></div></dl>';
 }
 function masTag(f,id){if(id==='punhos')return '';const n=(f.mas&&f.mas[id])||0,l=masLv(f,id),nx=MAS_T[l];return (EN?'Mastery ':'Maestria ')+['0','I','II','III'][l]+(l>=3?(EN?' (max)':' (máx.)'):' ('+n+'/'+nx+')')}
 function masRecord(res,opp,sv){
@@ -1625,14 +1626,14 @@ function rivalOpp(r){
   if(!r.scene)r.scene=rndScene();
   return{f:r.f,rival:true,scene:r.scene,diff:l<L?'Fácil':l===L?'Igual':'Difícil',xp:(l<L?6:l===L?10:16)+(petsOf(r.f).length?4:0)};
 }
-function addBonusStat(f,k){f.stats[k]++;f.bp=f.bp||{};f.bp[k]=(f.bp[k]||0)+1}
+function addBonusStat(f,k){if((k==='agi'||k==='vel')&&f.stats[k]>=50)k=['vida','forca'][Math.floor(Math.random()*2)];f.stats[k]++;f.bp=f.bp||{};f.bp[k]=(f.bp[k]||0)+1;return k}
 const TOUR_PET=.02,TOUR_SKILL=.10,TOUR_WEAPON=.05,PET_WIN=.015,PET_WIN_HARD=.04,PET_SCALE=[1,.5,.25];
 function petChance(f,base){const n=petsOf(f).length;return n>=MAX_PETS?0:base*PET_SCALE[n]}
 function tourRewardFx(f,fx){
   if(fx.type==='pet'){f.pets=petsOf(f).concat(fx.id);delete f.pet;return{found:fx.id,text:'Recompensa do torneio: um animal de estimação, '+PETS[fx.id].nome+'!'}}
   if(fx.type==='skill'){f.skills.push(fx.id);f.bs=(f.bs||0)+1;return{found:null,text:'Recompensa do torneio: a habilidade '+SKILLS[fx.id].nome+'!'}}
   if(fx.type==='weapon'){f.weapons.push(fx.id);f.bs=(f.bs||0)+1;return{found:null,text:'Recompensa do torneio: a arma '+WEAPONS[fx.id].nome+'!'}}
-  const got=fx.ks.slice();got.forEach(k=>addBonusStat(f,k));
+  const got=fx.ks.map(k=>addBonusStat(f,k));
   const txt=got[0]===got[1]?'+2 de '+STATS[got[0]].nome:'+1 de '+STATS[got[0]].nome+' e +1 de '+STATS[got[1]].nome;
   return{found:null,text:'Recompensa do torneio: '+txt+'.'}
 }
@@ -1652,7 +1653,7 @@ function tourReward(f,mult){
     return{found:null,text:'Recompensa do torneio: a arma '+WEAPONS[id].nome+'!'}
   }
   const ks=['vida','forca','agi','vel'],got=[];
-  for(let i=0;i<2;i++){const k=ks[Math.floor(Math.random()*4)];addBonusStat(f,k);got.push(k)}
+  for(let i=0;i<2;i++){const k=addBonusStat(f,ks[Math.floor(Math.random()*4)]);got.push(k)}
   const txt=got[0]===got[1]?'+2 de '+STATS[got[0]].nome:'+1 de '+STATS[got[0]].nome+' e +1 de '+STATS[got[1]].nome;
   return{found:null,text:'Recompensa do torneio: '+txt+'.'}
 }
@@ -1717,7 +1718,7 @@ function renderHub(){twSync();
       '<div class="row" style="margin-top:12px"><button class="btn ghost" data-reroll="1"'+(S.rr>0?'':' disabled')+'>'+(S.rr>0?'Sortear outra (1 troca)':'Troca já usada')+'</button></div>';
   }else{
     if(S.tour)$('hub-r').innerHTML=tourPanel()+'<div class="panel" style="margin-top:18px"><h3>Torneio em curso</h3><p class="right-p" style="margin:6px 0 0">Enquanto estiveres num torneio só podes jogar o torneio e lutas que não dão XP (liga, amigos e torneios online). Termina o torneio ou desiste para voltares aos combates normais e ao desafio diário.</p></div>';
-    else $('hub-r').innerHTML=todayStrip()+'<div class="dm-row">'+dailyPanel()+missionsPanel()+'</div>'+natalPanel()+'<div class="tc-row">'+tourPanel()+challengePanel()+'</div>'+'<div class="sec-h"><h2 class="right-h">Combate normal</h2><details class="how"><summary>'+NT('Como funciona?','How does it work?')+'</summary><p class="right-p">Dois adversários por dificuldade. Quanto mais forte, mais experiência ganhas, e cada um tem o seu cenário sorteado. Perder também dá um pouco.</p>'+(srvOn()?'<p class="right-p">'+NT('Alguns adversários são lutadores reais de outros jogadores, com nível parecido (só com a conta online). Ganhas o mesmo XP.','Some opponents are real fighters from other players, at a similar level (online account only). You earn the same XP.')+'</p>':'')+'</details></div><div class="opps">'+
+    else $('hub-r').innerHTML=todayStrip()+'<div class="dm-row">'+dailyPanel()+missionsPanel()+'</div>'+natalPanel()+socialPanel()+'<div class="tc-row">'+tourPanel()+challengePanel()+'</div>'+'<div class="sec-h"><h2 class="right-h">Combate normal</h2><details class="how"><summary>'+NT('Como funciona?','How does it work?')+'</summary><p class="right-p">Dois adversários por dificuldade. Quanto mais forte, mais experiência ganhas, e cada um tem o seu cenário sorteado. Perder também dá um pouco.</p>'+(srvOn()?'<p class="right-p">'+NT('Alguns adversários são lutadores reais de outros jogadores, com nível parecido (só com a conta online). Ganhas o mesmo XP.','Some opponents are real fighters from other players, at a similar level (online account only). You earn the same XP.')+'</p>':'')+'</details></div><div class="opps">'+
       S.opps.map((o,i)=>(i%2===0?'<div class="eyebrow" style="margin-top:'+(i?'10':'0')+'px">'+o.diff+'</div>':'')+oppCard(o,'data-fight="'+i+'"')).join('')+'</div>'+rivalsHtml();
   }
   show('s-hub');fitIcons();bossLoad();realTry();
@@ -2278,6 +2279,14 @@ let ENS=null,DS=null,MS=null;
 function enRead(){try{const nm=S&&S.f&&S.f.name;if(!nm)return null;if(srvOn()){if(!ENS||ENS.n!==nm)return null;return Math.min(EN_MAX,ENS.v+(Date.now()-ENS.t)/EN_MS)}const j=(JSON.parse(localStorage.getItem('cc_en2')||'{}')||{})[nm];if(!j)return EN_MAX;return Math.min(EN_MAX,j.v+(Date.now()-j.t)/EN_MS)}catch(e){return EN_MAX}}
 function enLocalSpend(){let v=enRead();if(v===null)v=EN_MAX;const out=v<1;try{const m=JSON.parse(localStorage.getItem('cc_en2')||'{}')||{};m[S.f.name]={v:out?v:v-1,t:Date.now()};localStorage.setItem('cc_en2',JSON.stringify(m))}catch(e){}return out}
 function enLine(){const v=enRead();if(v===null)return '';const n=Math.floor(v);let nx=NT('cheia','full');if(n<EN_MAX){const s=Math.ceil((1-(v-n))*EN_MS/1000);nx=NT('próxima em ','next in ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}return '<div class="en-h"><span class="eyebrow">'+NT('Energia de combate','Combat energy')+'</span><span class="en-n"><strong>'+n+'</strong>/'+EN_MAX+'</span></div><div class="en-bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+EN_MAX+'" aria-valuenow="'+n+'" aria-label="'+NT('Energia','Energy')+'"><i style="width:'+Math.min(100,Math.round(v/EN_MAX*100))+'%"></i></div><small>'+nx+(n<1?' · '+NT('sem energia: os combates continuam, mas não dão XP.','out of energy: you can still fight, but no XP.'):'')+'</small>'}
+function socialSeen(){try{return localStorage.getItem('cc-social')==='1'}catch(e){return false}}
+function socialDone(){try{localStorage.setItem('cc-social','1')}catch(e){}}
+function socialPanel(){
+  if(!srvOn()||socialSeen()||!S||!S.f)return '';
+  return '<div class="panel soc"><button type="button" class="soc-x" data-soc="x" aria-label="'+NT('Fechar','Close')+'">×</button><h3>'+NT('Não lutes sozinho','Do not fight alone')+'</h3><p class="msg" style="margin:4px 0 10px">'+NT('Entra na liga para duelar com outros jogadores e convida amigos para os desafiares.','Join the league to duel other players, and invite friends to challenge them.')+'</p><div class="row"><button type="button" class="btn small" data-soc="l">'+NT('Ver a liga','Open the league')+'</button><button type="button" class="btn ghost small" data-soc="a">'+NT('Convidar amigos','Invite friends')+'</button></div></div>'
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-soc]');if(!b)return;socialDone();const k=b.dataset.soc;if(k==='x'){const p=b.closest('.soc');if(p)p.remove()}else $(k==='l'?'btn-league':'btn-friends').click()});
+['btn-league','btn-friends'].forEach(id=>$(id).addEventListener('click',socialDone,true));
 function todayStrip(){const ev=curEv(),el=enLine();return '<div class="today"><div class="today-en" id="en-line">'+el+'</div><details class="today-ev"><summary>'+NT('Evento de hoje: ','Today\'s event: ')+'<strong>'+esc(ev.nome)+'</strong></summary><p class="right-p">'+esc(ev.desc)+'</p></details></div>'}
 setInterval(()=>{const e=document.getElementById('en-line');if(e&&e.classList.contains('today-en'))e.innerHTML=enLine()},1000);
 function startFight(i){return runFight(S.opps[i],false)}
@@ -2352,7 +2361,7 @@ async function runFight0(opp,tour,chal){
   let bonusStat=null;
   if(firstChalWin){
     bonusStat=sv?(sv.bonusStat||null):['vida','forca','agi','vel'][Math.floor(Math.random()*4)];
-    if(bonusStat){addBonusStat(S.f,bonusStat);wk.stat=bonusStat}
+    if(bonusStat){bonusStat=addBonusStat(S.f,bonusStat);wk.stat=bonusStat}
   }
   while(S.f.level<MAXLV&&S.f.xp>=xpNeed(S.f.level)){S.f.xp-=xpNeed(S.f.level);S.f.level++;S.pend++}if(S.f.level>=MAXLV)S.f.xp=0;
   if(S.pend>0&&!S.opts)S.opts=nextOpts();
@@ -3365,6 +3374,8 @@ function clErr(e){
 }
 function clMsg(t){$('cl-msg').textContent=t||''}
 function clTime(t){return new Date(t).toLocaleTimeString(EN?'en-GB':'pt-PT',{hour:'2-digit',minute:'2-digit'})}
+function clAgo(t){const m=Math.floor((Date.now()-t)/60000);if(m<1)return NT('agora mesmo','just now');if(m<60)return NT('há '+m+' min','' +m+' min ago');return NT('às ','at ')+clTime(t)}
+setInterval(()=>{try{if(CL&&CL.user&&CL.state==='ok'&&!document.hidden)clRender()}catch(e){}},30000);
 function clRender(){
   if(!window.CC_CLOUD)return;
   $('cl').hidden=false;
@@ -3372,7 +3383,7 @@ function clRender(){
   $('cl-out').hidden=inn||!CL.on;$('cl-in').hidden=!inn||conf;$('cl-conf').hidden=!conf;
   if(inn){
     {const nk=(CL.user.user_metadata&&CL.user.user_metadata.nickname)||(ACC&&ACC.name)||'';$('cl-who').textContent=nk?(EN?'Signed in as ':'Sessão iniciada como ')+nk:(EN?'Signed in':'Sessão iniciada')}
-    const st={ok:'Guardado online'+(CL.last?' às '+clTime(CL.last):'')+'.',pending:'Alterações por guardar…',saving:'A guardar…',sync:'A sincronizar…',err:CL.msg||'Não consegui guardar online. Vou tentar outra vez.'}[CL.state]||'';
+    const st={ok:(CL.last?NT('Última cópia online ','Last online copy ')+clAgo(CL.last)+'.':NT('Guardado online.','Saved online.')),pending:'Alterações por guardar…',saving:'A guardar…',sync:'A sincronizar…',err:CL.msg||'Não consegui guardar online. Vou tentar outra vez.'}[CL.state]||'';
     $('cl-state').textContent=st;
   }
   {const nk=inn&&((CL.user.user_metadata&&CL.user.user_metadata.nickname)||'');const fx=$('acc-nickfix'),inp=$('in-acc'),lb=document.querySelector('label[for=in-acc]');
