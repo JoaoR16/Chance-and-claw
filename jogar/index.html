@@ -2568,8 +2568,17 @@ function socialPanel(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-soc]');if(!b)return;socialDone();const k=b.dataset.soc;if(k==='x'){const p=b.closest('.soc');if(p)p.remove()}else $(k==='l'?'btn-league':'btn-friends').click()});
 ['btn-league','btn-friends'].forEach(id=>$(id).addEventListener('click',socialDone,true));
-function todayStrip(){const ev=curEv(),el=enLine();return '<div class="today"><div class="today-en" id="en-line">'+el+'</div><details class="today-ev"><summary>'+NT('Evento de hoje: ','Today\'s event: ')+'<strong>'+esc(ev.nome)+'</strong></summary><p class="right-p">'+esc(ev.desc)+'</p></details></div>'}
-setInterval(()=>{const e=document.getElementById('en-line');if(e&&e.classList.contains('today-en'))e.innerHTML=enLine()},1000);
+function lgHint(){const v=enRead();if(v===null||Math.floor(v)>=1)return '';if(!window.CC_CLOUD||!CL||!CL.sb||!CL.user)return '';
+  if(!LS.hubAt||Date.now()-LS.hubAt>60000)lsHubLoad();
+  if(!LS.hubOk)return '';
+  const m=lsMine(),l=m?lsLeft():LS_DAILY;let t,b='';
+  if(!m){t=NT('Sem energia? Entra na liga: são mais '+LS_DAILY+' duelos por dia contra jogadores reais, com pontos semanais e XP extra.','Out of energy? Join the league: '+LS_DAILY+' extra duels a day against real players, with weekly points and bonus XP.');b=NT('Ver a liga','Open the league')}
+  else if(l>0){t=NT('Sem energia, mas ainda tens '+l+(l>1?' duelos':' duelo')+' de liga hoje. Não gastam energia e dão XP extra.','Out of energy, but you still have '+l+' league '+(l>1?'duels':'duel')+' today. They cost no energy and give bonus XP.');b=NT('Ir à liga','Go to the league')}
+  else{t=NT('Já fizeste os duelos de liga de hoje. Volta amanhã para mais XP extra.','You have used today\'s league duels. Come back tomorrow for more bonus XP.')}
+  return '<p class="msg" style="margin:8px 0 0">'+t+'</p>'+(b?'<button type="button" class="btn small" style="margin-top:6px" data-soc="l">'+b+'</button>':'')}
+async function lsHubLoad(){LS.hubAt=Date.now();try{const bd=await CL.sb.rpc('league_board');if(bd.error)throw bd.error;const bj=bd.data||{};LS.rows=bj.f||[];LS.duels=bj.d||[];LS.hubOk=true}catch(e){}}
+function todayStrip(){const ev=curEv(),el=enLine();return '<div class="today"><div class="today-en" id="en-line">'+el+'</div><div id="en-lg">'+lgHint()+'</div><details class="today-ev"><summary>'+NT('Evento de hoje: ','Today\'s event: ')+'<strong>'+esc(ev.nome)+'</strong></summary><p class="right-p">'+esc(ev.desc)+'</p></details></div>'}
+setInterval(()=>{const e=document.getElementById('en-line');if(e&&e.classList.contains('today-en'))e.innerHTML=enLine();const g=document.getElementById('en-lg');if(g){const h=lgHint();if(g.dataset.h!==h){g.dataset.h=h;g.innerHTML=h}}},1000);
 function startFight(i){return runFight(S.opps[i],false)}
 function startRival(i){const r=ACC.rivals[i];if(r)return runFight(rivalOpp(r),false)}
 function startChallenge(){return runFight(chalOpp(),false,true)}
@@ -3387,7 +3396,7 @@ async function lsDuel(tid){
   try{j=await lsCall('duel',{target:tid,code:exportFighter(c.f)})}
   catch(e){LS.err=e.code||'net';LS.busy=false;await lsLoad();return}
   ACC.active=ACC.chars.indexOf(c);S=c;saveAcc();
-  const opp={f:rb.f,rival:true,league:true,diff:'Liga',xp:8,scene:j.scene,ev:j.ev,pre:j.res,sv:{gain:j.gain,charge:j.charge}};
+  const opp={f:rb.f,rival:true,league:true,diff:'Liga',xp:8,scene:j.scene,ev:j.ev,pre:j.res,sv:{gain:j.gain+(j.won?7:2),charge:j.charge}};
   LS.busy=false;
   await runFight(opp,false);
   toast('Duelo registado na liga.');
@@ -3534,7 +3543,7 @@ function lsRender(){
   }else if(!LS.frErr)h+='<p class="msg">A carregar...</p>';
   h+='</div><!--/FR-->';
   const rows=LS.rows.filter(p=>typeof p.code==='string'&&typeof p.fname==='string'&&!importFighter(p.code).err).sort((a,b)=>(+b.pts||0)-(+a.pts||0)||(+b.aw||0)-(+a.aw||0)||String(a.user_id).localeCompare(String(b.user_id)));
-  h+='<h3 class="gh" style="margin-top:22px">Ranking</h3><p class="msg" style="margin:0">Cada vitória a atacar vale '+LS_WIN+' pontos. Podes fazer '+LS_DAILY+' duelos por dia, no máximo um por adversário. Os duelos são calculados no servidor.</p>';
+  h+='<h3 class="gh" style="margin-top:22px">Ranking</h3><p class="msg" style="margin:0">Cada vitória a atacar vale '+LS_WIN+' pontos (e conta também na classificação semanal). Podes fazer '+LS_DAILY+' duelos por dia, no máximo um por adversário. Os duelos da liga não gastam energia e dão XP extra (+7 numa vitória, +2 numa derrota). Os duelos são calculados no servidor.</p>';
   if(!rows.length)h+='<p class="msg">Ainda ninguém entrou na liga. Sê o primeiro.</p>';
   else h+='<div class="lg-list">'+rows.map((p,i)=>{
     const me=p.user_id===uid,dw=LS.duels.filter(d=>d.b===p.user_id&&!d.won).length,dl=LS.duels.filter(d=>d.b===p.user_id&&d.won).length;
