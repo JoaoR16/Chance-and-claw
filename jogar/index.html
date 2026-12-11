@@ -1407,6 +1407,13 @@ let ACC=null,S=null,speed=1,userSpeed=reduce?4:1,busy=false,fig={},pickedColor=C
 const OPP_CATS=['Fácil','Fácil','Igual','Igual','Difícil','Difícil'];
 const OPP_TARGET=[78,82,58,62,30,40];
 function oppLevels(cat,L){return cat==='Fácil'?[Math.max(1,L-1),Math.max(1,L-2),Math.max(1,L-3)]:cat==='Igual'?[L]:[L+1,L+1,L+2]}
+function botPets(o,cat,pf){
+  // os adversários de bot também têm animais: tantos como o jogador nos difíceis, menos um nos iguais
+  const np=petsOf(pf).length,want=cat==='Difícil'?np:cat==='Igual'?Math.max(0,np-1):0;
+  if(want<=petsOf(o).length)return;
+  const ids=[];for(let i=0;i<want;i++){const p=rollPet(Math.random,ids);if(p)ids.push(p)}
+  if(ids.length)o.pets=ids;
+}
 function newOpp(c,i,used){
   // escolhe, entre vários candidatos, o adversário cuja probabilidade de vitória fica mais perto do alvo da dificuldade
   const L=c.f.level,cat=OPP_CATS[i],t=OPP_TARGET[i],lv=oppLevels(cat,L);
@@ -1414,9 +1421,22 @@ function newOpp(c,i,used){
   for(let k=0;k<30;k++){
     const l=lv[Math.min(lv.length-1,Math.floor(k/10))];
     const o=makeOpponent(l,Math.random,used),sc=rndScene();
+    botPets(o,cat,c.f);
     const e=withScene(sc,()=>winEstimate(c.f,o,240));
     if(!best||Math.abs(e-t)<Math.abs(best.e-t))best={o,e,sc};
     if(Math.abs(e-t)<=3)break;
+  }
+  // se o jogador é muito mais forte do que os adversários normais, os difíceis sobem de nível até serem mesmo difíceis
+  if(cat!=='Fácil'&&best.e>t+12){
+    for(let up=3;up<=10&&best.e>t+12;up++){
+      const l=Math.min(100,L+up);if(l===best.o.level)break;
+      for(let k=0;k<4;k++){
+        const o=makeOpponent(l,Math.random,used),sc=rndScene();botPets(o,cat,c.f);
+        const e=withScene(sc,()=>winEstimate(c.f,o,120));
+        if(Math.abs(e-t)<Math.abs(best.e-t))best={o,e,sc};
+        if(best.e<=t+12)break;
+      }
+    }
   }
   const o=best.o,l=o.level;used.push(o.name);
   return{f:o,diff:cat,xp:(l<L?6:l===L?10:16)+(petsOf(o).length?4:0),scene:best.sc};
