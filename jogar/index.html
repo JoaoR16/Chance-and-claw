@@ -3622,6 +3622,8 @@ capUse('downloads').then(d=>{
 });
 
 /* ===== nuvem (Supabase) ===== */
+const SRC=(()=>{try{const q=new URLSearchParams(location.search),g=k=>String(q.get(k)||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40);const src=g('utm_source')||g('src');if(!src)return null;return{src:src.slice(0,30),med:g('utm_medium').slice(0,30)||null,camp:g('utm_campaign')||null}}catch(e){return null}})();
+function srcSend(){try{if(!SRC||!CL.sb||!CL.user)return;Promise.resolve(CL.sb.rpc('set_source',{p_src:SRC.src,p_med:SRC.med,p_camp:SRC.camp})).catch(()=>{})}catch(e){}}
 const CL={on:false,sb:null,user:null,state:'',msg:'',timer:0,busy:false,again:false,syncing:false,conf:null,sent:'',last:0,ver:0};
 const _saveLocal=saveAcc;
 saveAcc=function(){if(CL.on)ACC.dirty=true;CL.ver++;_saveLocal();clSchedule()};
@@ -3779,7 +3781,7 @@ async function clInit(){
     const prev=CL.user;CL.user=sess&&sess.user?sess.user:null;
     if(CL.user){CL.lost=false;try{localStorage.setItem('cc-had-login','1');localStorage.removeItem('cc-guest')}catch(e){}}
     else if(ev==='SIGNED_OUT'&&!CL.out&&hadLogin())CL.lost=true;
-    if(CL.user&&(!prev||prev.id!==CL.user.id)){if(ACC&&ACC.cloudUid&&ACC.cloudUid!==CL.user.id)clFresh();setTimeout(clSync,0);setTimeout(()=>clSetup(),200)}
+    if(CL.user&&(!prev||prev.id!==CL.user.id)){if(ACC&&ACC.cloudUid&&ACC.cloudUid!==CL.user.id)clFresh();setTimeout(clSync,0);setTimeout(()=>clSetup(),200);setTimeout(srcSend,2500);setTimeout(srcSend,12000)}
     if(!CL.user){CL.conf=null;CL.state='';clearTimeout(CL.timer)}
     clRender();
     if(CL.user&&!$('s-login').hidden&&LGN.mode!=='new')setTimeout(()=>{if(LGN.mode!=='new'&&!LGN.recov&&!$('s-login').hidden)lgDone()},120);
