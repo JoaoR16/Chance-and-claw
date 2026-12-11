@@ -198,7 +198,7 @@ select{min-height:40px;border-radius:8px;border:1px solid var(--line);background
 .dmg.info{fill:var(--weapon);font-size:18px}
 #log{min-height:28px;margin:12px 0;color:var(--muted);font-size:15px}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.seg{display:flex;gap:6px}
+.seg{display:flex;gap:6px}.seg[hidden],.seg button[hidden],#ctl #skip[hidden]{display:none}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #res{margin-top:18px;text-align:left}
 #res h3.win{color:var(--good)}
@@ -2153,9 +2153,10 @@ function logLine(e,names){
   return pre+A+' acerta com '+(e.w==='punhos'?'os punhos':W)+': '+e.dmg+' de dano'+(e.crit?' (crítico)':'')+'.'+
     (e.saved?' '+D+' aguenta com 1 PV!':'')+(e.second?' '+D+' recupera o fôlego.':'')+(e.phoenix?' '+D+' renasce das cinzas!':'')+(e.stun?' '+D+' fica atordoado.':'')+(e.thorns?' '+A+' fere-se nos espinhos.':'')+(e.shield?' O escudo absorve '+e.shield+'.':'');
 }
-function setSpeedUI(){document.querySelectorAll('[data-sp]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sp===userSpeed)))}
-document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{userSpeed=+b.dataset.sp;speed=userSpeed;setSpeedUI()}));
-$('skip').addEventListener('click',()=>{speed=40});
+function maxSp(){if(reduce)return 4;let L=1;try{L=Math.max(1,...ACC.chars.map(c=>+c.f.level||1))}catch(e){}return L<=15?1:L<=30?2:4}
+function setSpeedUI(){const mx=maxSp();if(userSpeed>mx)userSpeed=mx;document.querySelectorAll('[data-sp]').forEach(b=>{b.hidden=+b.dataset.sp>mx;b.setAttribute('aria-pressed',String(+b.dataset.sp===userSpeed))});const g=document.querySelector('#ctl .seg');if(g)g.hidden=mx<2;const k=$('skip');if(k)k.hidden=mx<2}
+document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{userSpeed=Math.min(+b.dataset.sp,maxSp());speed=userSpeed;setSpeedUI()}));
+$('skip').addEventListener('click',()=>{if(maxSp()<2)return;speed=40});
 
 function banner(txt,cls,ms){
   const t=document.createElementNS('http://www.w3.org/2000/svg','text');
@@ -2494,7 +2495,7 @@ async function runBoss(sv){
   busy=true;
   const res=sv.res,fa=S.f,fb=bossFighter(sv.hpMax,res.startB);
   res_max.a=res.maxA;res_max.b=res.maxB;
-  speed=userSpeed;setSpeedUI();
+  setSpeedUI();speed=userSpeed;
   $('na').textContent=fa.name;$('la').textContent=NT('Nv. ','Lv. ')+fa.level;
   $('nb').textContent=fb.name;$('lb').textContent=NT('Nv. ','Lv. ')+fb.level;
   setBar('a',res.maxA,res.maxA);setBar('b',res.maxB,res.startB);
@@ -2610,7 +2611,7 @@ async function runFight0(opp,tour,chal){
   let res;
   try{res=opp.pre||simulate(fa,fb)}finally{_evForce=prevEv}
   res_max.a=res.maxA;res_max.b=res.maxB;
-  speed=userSpeed;setSpeedUI();
+  setSpeedUI();speed=userSpeed;
   $('na').textContent=fa.name;$('la').textContent='Nv. '+fa.level;
   $('nb').textContent=fb.name;$('lb').textContent='Nv. '+fb.level;
   setBar('a',res.maxA,res.maxA);setBar('b',res.maxB,res.maxB);
