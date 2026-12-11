@@ -2401,6 +2401,7 @@ async function runFight0(opp,tour,chal){
   await playback(res,fa,fb);
   if(opp.friendly){
     const won=res.winner==='a';RES_BACK=()=>lgOpen();
+    SHARE={won,me:{n:fa.name,l:fa.level,c:fa.color,f:JSON.parse(JSON.stringify(fa))},op:{n:fb.name,l:fb.level,c:fb.color,f:fb},res,kind:'friendly',kw:won?res.kw:null};
     if(opp.replay)showResult(won?'win':'lose','Combate do torneio',esc((won?fa:fb).name)+' venceu '+esc((won?fb:fa).name)+'.',null,[],false,numbersHtml(res,fa,fb));
     else if(opp.bet)showResult(won?'win':'lose',won?'Vitória de orgulho':'Derrota de orgulho',(won?esc(fa.name)+' venceu '+esc(fb.name)+'.':esc(fb.name)+' foi mais forte desta vez.')+(opp.stake?' Aposta: «'+esc(opp.stake)+'».':'')+(opp.score?' Placar contra este amigo: tu '+opp.score.w+' – '+opp.score.l+'.':'')+' Sem XP nem pontos.',null,[],false,numbersHtml(res,fa,fb));
     else showResult(won?'win':'lose',won?'Vitória amigável':'Derrota amigável',(won?esc(fa.name)+' venceu '+esc(fb.name)+'.':esc(fb.name)+' foi mais forte desta vez.')+' Luta amigável: sem XP nem pontos.',null,[],false,numbersHtml(res,fa,fb));
