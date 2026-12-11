@@ -2056,7 +2056,18 @@ function awardXp(gain){
   return S.f.level>lv;
 }
 let RES_BACK=null;
-function shareCanvas(d){
+function figImg(f,flip){
+  return new Promise(res=>{
+    try{
+      const dfs=document.querySelector('svg[width="0"] defs'),cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim();
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-105 -228 220 238" width="660" height="714" style="--acc:'+f.color+'"><style>.fg-body{fill:'+(v('--ink')||'#1a2030')+'}.fg-acc{fill:var(--acc)}.fg-wp{fill:'+(v('--weapon')||'#f5a524')+'}.fg-ws{fill:none;stroke:'+(v('--weapon')||'#f5a524')+';stroke-width:4;stroke-linecap:round}.fg-pet{fill:'+(v('--muted')||'#566074')+'}.fg-pe{fill:'+(v('--bg')||'#e8ebea')+'}</style>'+(dfs?dfs.outerHTML:'')+'<g transform="'+(flip?'scale(-1,1)':'')+'">'+figure((f.weapons&&f.weapons[0])||'',f.cos)+'</g></svg>';
+      const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);
+      im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    }catch(e){res(null)}
+  });
+}
+async function shareCanvas(d){
+  const imA=d.me.f?await figImg(d.me.f,false):null,imB=d.op.f?await figImg(d.op.f,true):null;
   const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const serif='Georgia, "Times New Roman", serif';
   let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#f3e4c2');gr.addColorStop(1,'#d9bf8c');g.fillStyle=gr;g.fillRect(0,0,W,H);
@@ -2064,10 +2075,10 @@ function shareCanvas(d){
   g.textAlign='center';g.fillStyle='#3b2412';g.font='bold 54px '+serif;g.fillText('CHANCE & CLAW',W/2,150);
   g.font='28px '+serif;g.fillStyle='#7a5a2e';g.fillText(NT('Combate automático, a sorte decide','Auto-fought. Luck decides.'),W/2,196);
   g.font='bold 120px '+serif;g.fillStyle=d.won?'#2f6b2a':'#8d2a1c';g.fillText(d.won?NT('VITÓRIA','VICTORY'):NT('DERROTA','DEFEAT'),W/2,372);
-  const emb=(x,o)=>{g.beginPath();g.arc(x,590,120,0,7);g.fillStyle=o.c||'#d4820a';g.fill();g.lineWidth=8;g.strokeStyle='#3b2412';g.stroke();
-    g.fillStyle='#fff';g.font='bold 110px '+serif;g.fillText(String(o.n||'?').charAt(0).toUpperCase(),x,628);
+  const emb=(x,o,im)=>{if(im){g.fillStyle='rgba(59,36,18,.22)';g.beginPath();g.ellipse(x,738,110,15,0,0,7);g.fill();g.drawImage(im,x-167,380,333,360)}else{g.beginPath();g.arc(x,590,120,0,7);g.fillStyle=o.c||'#d4820a';g.fill();g.lineWidth=8;g.strokeStyle='#3b2412';g.stroke();
+    g.fillStyle='#fff';g.font='bold 110px '+serif;g.fillText(String(o.n||'?').charAt(0).toUpperCase(),x,628)}
     g.fillStyle='#3b2412';g.font='bold 46px '+serif;g.fillText(String(o.n).slice(0,14),x,788);g.font='32px '+serif;g.fillStyle='#7a5a2e';g.fillText(NT('Nível ','Level ')+o.l,x,832)};
-  emb(270,d.me);emb(810,d.op);g.fillStyle='#8a5a14';g.font='bold 80px '+serif;g.fillText('VS',W/2,610);
+  emb(270,d.me,imA);emb(810,d.op,imB);g.fillStyle='#8a5a14';g.font='bold 80px '+serif;g.fillText('VS',W/2,610);
   const ev=d.res.events,mine=ev.filter(e=>e.a==='a'&&e.hit&&!e.pet),crits=mine.filter(e=>e.crit).length,maxHit=mine.reduce((m,e)=>Math.max(m,e.dmg||0),0);
   const last=ev[ev.length-1]||{},hpA=Math.max(0,last.hpa===undefined?0:last.hpa),hpB=Math.max(0,last.hpb===undefined?0:last.hpb);
   const bar=(x,v,m,col)=>{g.fillStyle='#b99a62';g.fillRect(x-200,872,400,22);g.fillStyle=col;g.fillRect(x-200,872,400*Math.max(0,Math.min(1,v/(m||1))),22);g.strokeStyle='#3b2412';g.lineWidth=3;g.strokeRect(x-200,872,400,22)};
@@ -2083,7 +2094,7 @@ async function shareFight(){
   if(!SHARE)return;
   const d=SHARE,txt=(d.won?NT('Ganhei com ','I won with '):NT('Perdi com ','I lost with '))+d.me.n+NT(' contra ',' against ')+d.op.n+NT(' no Chance & Claw! ',' in Chance & Claw! ')+'https://chanceclaw.eu';
   try{
-    const cv=shareCanvas(d),blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    const cv=await shareCanvas(d),blob=await new Promise(r=>cv.toBlob(r,'image/png'));
     const file=blob&&new File([blob],'chance-and-claw.png',{type:'image/png'});
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});return}
     if(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='chance-and-claw.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
@@ -2133,7 +2144,7 @@ function recordFight(c){
     {const nm=String(c.opp.f.name).slice(0,14),q=st.o[nm]=st.o[nm]||{w:0,l:0};if(c.won)q.w++;else q.l++;
      const ks=Object.keys(st.o);if(ks.length>24){ks.sort((a,b)=>(st.o[a].w+st.o[a].l)-(st.o[b].w+st.o[b].l));delete st.o[ks[0]]}}
   }catch(e){}
-  SHARE={won:c.won,me:{n:S.f.name,l:S.f.level,c:S.f.color},op:{n:c.opp.f.name,l:c.opp.f.level,c:c.opp.f.color},res:c.res,kind:c.kind,kw:c.won?c.res.kw:null};
+  SHARE={won:c.won,me:{n:S.f.name,l:S.f.level,c:S.f.color,f:JSON.parse(JSON.stringify(S.f))},op:{n:c.opp.f.name,l:c.opp.f.level,c:c.opp.f.color,f:c.opp.f},res:c.res,kind:c.kind,kw:c.won?c.res.kw:null};
   return checkAch({won:c.won,kind:c.kind,opp:c.opp,crits,hpEnd:last.hpa===undefined?0:last.hpa,hpMax:c.res.maxA,revived,champion:!!c.champion,tries:c.tries||0},true);
 }
 function finishTour(res,opp){
