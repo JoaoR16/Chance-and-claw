@@ -1844,6 +1844,16 @@ async function rkClaim(){
   }catch(e){toast(NT('Não foi possível reclamar o prémio.','Could not claim the prize.'))}
   RK.busy=false;rkRender();
 }
+let _frPre='';const FR_PRE=(()=>{try{return String(new URLSearchParams(location.search).get('amigo')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)}catch(e){return ''}})();
+_frPre=FR_PRE;let _invBusy=false,_invTold=false;
+async function invChk(){
+  try{if(_invBusy||!CL.sb||!CL.user)return;_invBusy=true;
+    const r=await CL.sb.rpc('invite_rewards_pending');const n=(r&&r.data&&r.data.n)|0;
+    if(n>0){if(S)S.charge=Math.min(5,(S.charge||0)+n);Object.keys(_twAt).forEach(k=>delete _twAt[k]);ENS=null;saveAcc();sfx('level');vib([60,40,60]);toast(NT('Convite premiado: energia cheia e +1 carga de torneio!','Invite reward: full energy and +1 tournament charge!'))}
+  }catch(e){}
+  _invBusy=false;
+}
+function invTell(){if(_invTold||!FR_PRE||!CL.user)return;_invTold=true;toast(NT('Tens um convite: vai à Liga e adiciona o código '+FR_PRE+' em Amigos.','You have an invite: go to League and add the code '+FR_PRE+' under Friends.'))}
 function sceneNote(o){
   const sc=SCENES.find(x=>x.id===o.scene);if(!sc)return '';
   const p=[],kic=e=>(e.pdmg?'⚔️':e.dodge?'💨':'❤️'),val=e=>{const v=e.pdmg||e.dodge||e.ph||0;return(v>0?'+':'')+Math.round(v*100)+'%'};
@@ -3361,7 +3371,7 @@ async function lsDuel(tid){
 async function lsFriendAct(action,extra,okMsg){
   if(LS.busy)return;LS.busy=true;LS.frErr='';LS.frMsg='';
   try{const j=await lsCall(action,extra);LS.frMsg=okMsg&&okMsg(j)||''}catch(e){LS.frErr=e.code||'net'}
-  LS.busy=false;await lsLoad();
+  LS.busy=false;await lsLoad();invChk();
 }
 async function lsFDuel(id){
   if(busy||LS.busy)return;
@@ -3480,8 +3490,8 @@ function lsRender(){
   if(LS.frErr)h+='<p class="err" role="alert">'+esc(LS_ERR[LS.frErr]||LS_ERR.net)+'</p>';
   if(LS.frMsg)h+='<p class="msg" role="status">'+esc(LS.frMsg)+'</p>';
   if(fr){
-    h+='<p>O teu código de amigo: <strong>'+esc(fr.code)+'</strong> <button class="btn ghost small" data-ls="copy">Copiar</button></p><p class="msg" style="margin:0">Dá este código a quem queres ter como amigo. Os teus amigos aceites podem ver os teus lutadores e lutar contra eles. Mais ninguém.</p>';
-    h+='<div class="row" style="margin-top:10px"><input id="fr-code" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="Código do amigo" aria-label="Código do amigo"><button class="btn small" data-ls="fadd"'+(LS.busy?' disabled':'')+'>Adicionar</button></div>';
+    h+='<p>O teu código de amigo: <strong>'+esc(fr.code)+'</strong> <button class="btn ghost small" data-ls="copy">Copiar</button></p><p class="msg" style="margin:0">Dá este código a quem queres ter como amigo. Os teus amigos aceites podem ver os teus lutadores e lutar contra eles. Mais ninguém.</p><p class="msg" style="margin:6px 0 0">'+NT('Convida um amigo novo: quando ele aceitar o teu pedido, ganham os dois energia cheia e 1 carga de torneio (até 5 convites premiados).','Invite a new friend: when they accept your request, you both get full energy and 1 tournament charge (up to 5 rewarded invites).')+' <button class="btn ghost small" data-ls="invite">'+NT('Copiar convite','Copy invite')+'</button></p>';
+    h+='<div class="row" style="margin-top:10px"><input id="fr-code" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="Código do amigo" aria-label="Código do amigo" value="'+esc(FR_PRE||'')+'"><button class="btn small" data-ls="fadd"'+(LS.busy?' disabled':'')+'>Adicionar</button></div>';
     const inc=fl.filter(x=>x.status==='in'),out=fl.filter(x=>x.status==='out'),fs=fl.filter(x=>x.status==='friend');
     if(inc.length)h+='<h4 style="margin:14px 0 4px">Pedidos recebidos</h4>'+inc.map(x=>'<div class="row" style="margin:4px 0"><span>Pedido de <strong>'+esc(x.code)+'</strong></span><button class="btn small" data-ls="facc" data-id="'+x.id+'">Aceitar</button><button class="btn ghost small" data-ls="frem" data-id="'+x.id+'">Recusar</button></div>').join('');
     if(out.length)h+='<h4 style="margin:14px 0 4px">Pedidos enviados</h4>'+out.map(x=>'<div class="row" style="margin:4px 0"><span>À espera de <strong>'+esc(x.code)+'</strong></span><button class="btn ghost small" data-ls="frem" data-id="'+x.id+'">Cancelar</button></div>').join('');
@@ -3525,7 +3535,7 @@ function lsRender(){
   if($('tn-size')&&keepT.s!==undefined)$('tn-size').value=keepT.s;
   if($('tn-me')&&keepT.m!==undefined)$('tn-me').value=keepT.m;
   if($('tn-code')&&keepT.c!==undefined)$('tn-code').value=keepT.c;
-  if($('fr-code'))$('fr-code').value=keep;
+  if($('fr-code'))$('fr-code').value=keep||_frPre;
   if($('fr-me')&&pm!==undefined)$('fr-me').value=pm;
   if($('fr-them')&&pt!==undefined)$('fr-them').value=pt;
 }
@@ -3544,7 +3554,8 @@ $('lg-body').addEventListener('click',async e=>{
   else if(a==='tleave')await tnAct('tn_leave',{id:+b.dataset.id},()=>'Saíste do torneio.')
   else if(a==='tcancel')await tnAct('tn_cancel',{id:+b.dataset.id},()=>'Torneio cancelado.')
   else if(a==='copy'){try{await navigator.clipboard.writeText(LS.fr.code.replace('-',''));LS.frMsg='Código copiado.'}catch(e){LS.frMsg='Seleciona o código e copia-o à mão.'}lsRender()}
-  else if(a==='fadd'){const v=($('fr-code')||{}).value||'';await lsFriendAct('fadd',{code:v},j=>j.accepted?'Pedido cruzado: agora são amigos.':'Pedido enviado.')}
+  else if(a==='invite'){const c0=LS.fr.code.replace('-','');const t=NT('Joga Chance & Claw comigo! Cria o teu gladiador e adiciona-me como amigo com o código '+LS.fr.code+': https://chanceclaw.eu/?utm_source=convite&amigo='+c0,'Play Chance & Claw with me! Create your gladiator and add me as a friend with the code '+LS.fr.code+': https://chanceclaw.eu/?utm_source=convite&amigo='+c0);try{await navigator.clipboard.writeText(t);LS.frMsg=NT('Convite copiado. Envia-o a um amigo.','Invite copied. Send it to a friend.')}catch(e){LS.frMsg=t}lsRender()}
+  else if(a==='fadd'){const v=($('fr-code')||{}).value||'';_frPre='';await lsFriendAct('fadd',{code:v},j=>j.accepted?'Pedido cruzado: agora são amigos.':'Pedido enviado.')}
   else if(a==='facc')await lsFriendAct('faccept',{id:+b.dataset.id},()=>'Amigo adicionado.')
   else if(a==='frem')await lsFriendAct('fremove',{id:+b.dataset.id},()=>'Feito.')
   else if(a==='fduel'){LS.fsel=LS.fsel===+b.dataset.id?0:+b.dataset.id;lsRender()}
@@ -3781,7 +3792,7 @@ async function clInit(){
     const prev=CL.user;CL.user=sess&&sess.user?sess.user:null;
     if(CL.user){CL.lost=false;try{localStorage.setItem('cc-had-login','1');localStorage.removeItem('cc-guest')}catch(e){}}
     else if(ev==='SIGNED_OUT'&&!CL.out&&hadLogin())CL.lost=true;
-    if(CL.user&&(!prev||prev.id!==CL.user.id)){if(ACC&&ACC.cloudUid&&ACC.cloudUid!==CL.user.id)clFresh();setTimeout(clSync,0);setTimeout(()=>clSetup(),200);setTimeout(srcSend,2500);setTimeout(srcSend,12000)}
+    if(CL.user&&(!prev||prev.id!==CL.user.id)){if(ACC&&ACC.cloudUid&&ACC.cloudUid!==CL.user.id)clFresh();setTimeout(clSync,0);setTimeout(()=>clSetup(),200);setTimeout(srcSend,2500);setTimeout(srcSend,12000);setTimeout(invChk,3500);setTimeout(invChk,13000);setTimeout(invTell,5000)}
     if(!CL.user){CL.conf=null;CL.state='';clearTimeout(CL.timer)}
     clRender();
     if(CL.user&&!$('s-login').hidden&&LGN.mode!=='new')setTimeout(()=>{if(LGN.mode!=='new'&&!LGN.recov&&!$('s-login').hidden)lgDone()},120);
