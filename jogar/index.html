@@ -1633,6 +1633,7 @@ function optCard(o,i){
 
 const _twAt={};
 function twSync(){if(!srvOn()||!S||!S.f)return;const k=twKey();if(Date.now()-(_twAt[k]||0)<30000)return;_twAt[k]=Date.now();lsCall('tstatus',{code:exportFighter(S.f)}).then(j=>{if(twKey()!==k)return;const had=twLeft()>0;let dfirst=false;if(j.ds){dfirst=!DS;DS=j.ds}if(j.ms){dfirst=dfirst||!MS;MS=j.ms}if(j.en!=null){const first=!ENS||ENS.n!==S.f.name;ENS={n:S.f.name,v:j.en,t:Date.now()};if(first||dfirst)setTimeout(()=>{if(S&&!busy&&!$('s-hub').hidden)renderHub()},0)}if(j.wait>0)twSet(j.wait*1000);else{try{localStorage.removeItem(k)}catch(e){}}if(had!==(j.wait>0)||j.wait>0)renderHub()}).catch(()=>{})}
+document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('.ico');if(i){e.preventDefault();toast(i.getAttribute('aria-label')||i.title)}});
 let SHEET=null;function sheetOpen(){return SHEET===null?innerWidth>760:SHEET}
 document.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('sheet-more'))SHEET=e.target.open},true);
 function renderHub(){twSync();
