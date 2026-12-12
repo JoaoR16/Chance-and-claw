@@ -739,7 +739,7 @@ body.sk .stats dt{letter-spacing:.07em;font-size:11px;white-space:nowrap}
         <h2>Guia</h2>
         <p class="lead" id="guide-sub" style="margin-bottom:0"></p>
       </div>
-      <div class="row"><button class="btn ghost small" id="guide-tut">Como jogar</button><button class="btn ghost small" id="guide-back">Voltar</button></div>
+      <div class="row"><button class="btn ghost small" id="guide-tut">Como jogar</button></div>
     </div>
     <div class="gtabs" role="group" aria-label="Categorias do guia">
       <button class="btn ghost small" data-gt="weapons" aria-pressed="true">Armas</button>
@@ -761,7 +761,6 @@ body.sk .stats dt{letter-spacing:.07em;font-size:11px;white-space:nowrap}
         <h2>Histórico</h2>
         <p class="lead" id="hist-sub" style="margin-bottom:0"></p>
       </div>
-      <button class="btn ghost small" id="hist-back">Voltar</button>
     </div>
     <div id="hist-body" style="margin-top:18px"></div>
   </section>
@@ -786,7 +785,6 @@ body.sk .stats dt{letter-spacing:.07em;font-size:11px;white-space:nowrap}
         <h2>Liga</h2>
         <p class="lead" style="margin-bottom:0">Entra com um dos teus lutadores e luta na liga: o jogo escolhe o adversário por ti. Outros jogadores também podem calhar contra o teu campeão, mesmo que não estejas online.</p>
       </div>
-      <button class="btn ghost small" id="lg-back">Voltar</button>
     </div>
     <div id="lg-body" style="margin-top:18px"></div>
   </section>
@@ -797,7 +795,6 @@ body.sk .stats dt{letter-spacing:.07em;font-size:11px;white-space:nowrap}
         <h2>Rankings</h2>
         <p class="lead" style="margin-bottom:0">Os melhores lutadores do jogo. Os números vêm do servidor, por isso não dá para os falsificar.</p>
       </div>
-      <button class="btn ghost small" id="rk-back">Voltar</button>
     </div>
     <div id="rk-body" style="margin-top:18px"></div>
   </section>
@@ -2863,7 +2860,6 @@ function renderGuide(){
   show('s-guide');
 }
 $('btn-guide').addEventListener('click',()=>{if(busy)return;const mm=document.querySelector('#setbox .lb-menu');if(mm){mm.hidden=true;const c=document.querySelector('#setbox .lb-cur');c&&c.setAttribute('aria-expanded','false')}renderGuide()});
-$('guide-back').addEventListener('click',()=>show(lastScreen));
 document.querySelectorAll('[data-gt]').forEach(b=>b.addEventListener('click',()=>{guideTab=b.dataset.gt;renderGuide()}));
 
 let AC=null;
@@ -3011,7 +3007,6 @@ function renderHistory(){
   show('s-history');
 }
 $('btn-hist').addEventListener('click',()=>{if(!busy&&S)renderHistory()});
-$('hist-back').addEventListener('click',()=>show(lastScreen));
 
 
 function renderRivals(){
@@ -3707,9 +3702,6 @@ async function rkDuel(id,fn){
 function rkRender(){const el=$('rk-body');if(el)el.innerHTML=rkHtml()}
 function rkOpen(){show('s-rank');rkRender();rkLoad()}
 $('btn-rank').addEventListener('click',()=>{if(!busy)rkOpen()});
-$('rk-back').addEventListener('click',()=>{
-  if(lastScreen==='s-hub'&&S)renderHub();else if(lastScreen==='s-account')renderAccount();else show(lastScreen);
-});
 $('rk-body').addEventListener('click',e=>{
   const b=e.target.closest('[data-rk]');if(!b||b.disabled)return;
   if(b.dataset.rk==='b'){RK.b=b.dataset.b;rkRender()}else if(b.dataset.rk==='r')rkLoad();
@@ -3718,9 +3710,6 @@ $('rk-body').addEventListener('click',e=>{
 });
 $('btn-friends').addEventListener('click',()=>{if(!busy){LS.tab='amigos';lgOpen()}});
 $('btn-torneios').addEventListener('click',()=>{if(!busy){LS.tab='torneios';lgOpen()}});
-$('lg-back').addEventListener('click',()=>{
-  if(lastScreen==='s-hub'&&S)renderHub();else if(lastScreen==='s-account')renderAccount();else show(lastScreen);
-});
 capUse('downloads').then(d=>{
   if(!d&&window.CC_CLOUD)d={save:({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return Promise.resolve({status:'saved'})}};
   CAPS.downloads=d;if(!d)$('bk-save').hidden=true;
