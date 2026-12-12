@@ -1273,6 +1273,9 @@ function importFighter(code){
     return{f};
   }catch(e){return bad}
 }
+function lvFrac(f){return(clamp(Math.floor(f.level)||1,1,100)-1)/99}
+function dcap(f){return .2+.3*lvFrac(f)}
+function cdFloor(f){return 45+25*(1-lvFrac(f))}
 function derive(f){
   const has=s=>f.skills.includes(s),tm={},fl={};
   const add=m=>{for(const k in m)tm[k]=(tm[k]||0)+m[k]};
@@ -1283,8 +1286,8 @@ function derive(f){
   return{
     heal:fl.heal||.2,counter:fl.counter||.25,dup:fl.dup||.15,thorns:fl.thorns||2,petBonus:(fl.petBonus||0)+(has('domador')?3:0),petSpd:has('domador')?.75:1,phHp:Math.max(.05,(fl.phHp||PH)+sph+(pl.includes('fenix')?PET_FEN[petStage(f)-1]:0)),
     maxHp:f.hpx||Math.round((20+4*f.stats.vida)*(1+g('hp')+(has('tenaz')?.12:0)+(pl.includes('elefante')?PET_ELE[petStage(f)-1]:0))),
-    dodge:clamp(.03+(f.stats.agi<=8?f.stats.agi:8+6*(1-Math.exp(-(f.stats.agi-8)/18.4)))*.03+(has('esquiva')?.08:0)+(pl.includes('gato')?PET_GATO[petStage(f)-1]:0)+(pl.includes('raposa')?PET_RAP_D[petStage(f)-1]:0)+sdg+g('dodge'),0,.5),
-    cd:Math.max(45,(110-(f.stats.vel<=8?f.stats.vel:8+5*(1-Math.exp(-(f.stats.vel-8)/18.8)))*5)*(1+g('spd'))),
+    dodge:clamp(.03+(f.stats.agi<=8?f.stats.agi:8+6*(1-Math.exp(-(f.stats.agi-8)/18.4)))*.03+(has('esquiva')?.08:0)+(pl.includes('gato')?PET_GATO[petStage(f)-1]:0)+(pl.includes('raposa')?PET_RAP_D[petStage(f)-1]:0)+sdg+g('dodge'),0,dcap(f)),
+    cd:Math.max(cdFloor(f),(110-(f.stats.vel<=8?f.stats.vel:8+5*(1-Math.exp(-(f.stats.vel-8)/18.8)))*5)*(1+g('spd'))),
     crit:Math.max(0,.05+(has('certeiro')?.15:0)+(has('trevo')?.08:0)+(pl.includes('coruja')?PET_COR[petStage(f)-1]:0)+(pl.includes('raposa')?PET_RAP_C[petStage(f)-1]:0)+g('crit')),
     bonus:Math.round(f.stats.forca*.7),
     dmgMul:1+g('dmg')+Math.min(XW*3,XW*Math.max(0,f.weapons.length-1)),taken:1+g('taken')-(has('pele')?.08:0)-(pl.includes('tartaruga')?PET_TART[petStage(f)-1]:0)-(pl.includes('gato')?PET_GATO_T[petStage(f)-1]:0),
