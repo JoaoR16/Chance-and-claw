@@ -1286,7 +1286,7 @@ function derive(f){
   return{
     heal:fl.heal||.2,counter:fl.counter||.25,dup:fl.dup||.15,thorns:fl.thorns||2,petBonus:(fl.petBonus||0)+(has('domador')?3:0),petSpd:has('domador')?.75:1,phHp:Math.max(.05,(fl.phHp||PH)+sph+(pl.includes('fenix')?PET_FEN[petStage(f)-1]:0)),
     maxHp:f.hpx||Math.round((20+4*f.stats.vida)*(1+g('hp')+(has('tenaz')?.12:0)+(pl.includes('elefante')?PET_ELE[petStage(f)-1]:0))),
-    dodge:clamp(.03+(f.stats.agi<=8?f.stats.agi:8+6*(1-Math.exp(-(f.stats.agi-8)/18.4)))*.03+(has('esquiva')?.08:0)+(pl.includes('gato')?PET_GATO[petStage(f)-1]:0)+(pl.includes('raposa')?PET_RAP_D[petStage(f)-1]:0)+sdg+g('dodge'),0,dcap(f)),
+    dodge:clamp(.03+f.stats.agi*.003+(has('esquiva')?.08:0)+(pl.includes('gato')?PET_GATO[petStage(f)-1]:0)+(pl.includes('raposa')?PET_RAP_D[petStage(f)-1]:0)+sdg+g('dodge'),0,dcap(f)),
     cd:Math.max(cdFloor(f),(110-(f.stats.vel<=8?f.stats.vel:8+5*(1-Math.exp(-(f.stats.vel-8)/18.8)))*5)*(1+g('spd'))),
     crit:Math.max(0,.05+(has('certeiro')?.15:0)+(has('trevo')?.08:0)+(pl.includes('coruja')?PET_COR[petStage(f)-1]:0)+(pl.includes('raposa')?PET_RAP_C[petStage(f)-1]:0)+g('crit')),
     bonus:Math.round(f.stats.forca*.7),
@@ -1712,7 +1712,7 @@ function statRows(f){
   return '<dl class="stats">'+
   '<div><dt><span class="si" aria-hidden="true">❤️</span>Vida</dt><dd>'+s.vida+'<small>'+d.maxHp+' PV</small></dd></div>'+
   '<div><dt><span class="si" aria-hidden="true">💪</span>Força</dt><dd>'+s.forca+'<small>+'+d.bonus+' dano</small></dd></div>'+
-  '<div><dt><span class="si" aria-hidden="true">💨</span>Agilidade</dt><dd>'+s.agi+'<small>'+Math.round(d.dodge*100)+'% esquiva'+(s.agi>=50?NT(' · máx.',' · max'):'')+'</small></dd></div>'+
+  '<div><dt><span class="si" aria-hidden="true">💨</span>Agilidade</dt><dd>'+s.agi+'<small>'+Math.round(d.dodge*100)+'% esquiva</small></dd></div>'+
   '<div><dt><span class="si" aria-hidden="true">⚡</span>Velocidade</dt><dd>'+s.vel+'<small>ritmo '+(100/d.cd).toFixed(1)+(s.vel>=50?NT(' · máx.',' · max'):'')+'</small></dd></div></dl>';
 }
 function masTag(f,id){if(id==='punhos')return '';const n=(f.mas&&f.mas[id])||0,l=masLv(f,id),nx=MAS_T[l];return (EN?'Mastery ':'Maestria ')+['0','I','II','III'][l]+(l>=3?(EN?' (max)':' (máx.)'):' ('+n+'/'+nx+')')}
