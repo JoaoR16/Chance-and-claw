@@ -3661,7 +3661,7 @@ function lgOpen(){
 $('btn-league').addEventListener('click',()=>{if(!busy){LS.tab='liga';lgOpen()}});
 
 const RK={data:null,loading:false,err:'',b:'week',min:20};
-const RK_B=[['week',NT('Semana','This week')],['pts',NT('Pontos','Points')],['wins','Mais vitórias'],['level','Maior nível'],['ratio','Melhor rácio'],['losses','Os mais azarados']];
+const RK_B=[['week',NT('Semana','This week')],['pts',NT('Pontos','Points')],['wins',NT('Vitórias','Wins')],['level','Maior nível'],['ratio','Melhor rácio'],['losses','Os mais azarados']];
 async function rkLoad(){
   if(!(window.CC_CLOUD&&CL&&CL.user)){rkRender();return}
   RK.loading=true;RK.err='';rkRender();
@@ -3672,8 +3672,11 @@ async function rkLoad(){
 }
 function rkHtml(){
   if(!(window.CC_CLOUD&&CL&&CL.user))return '<div class="panel"><p>Inicia sessão com a tua conta online para veres os rankings.</p></div>';
-  let h='<div class="row" role="tablist" style="margin-bottom:12px">'+RK_B.map(x=>'<button class="btn small'+(RK.b===x[0]?'':' ghost')+'" role="tab" aria-selected="'+(RK.b===x[0])+'" data-rk="b" data-b="'+x[0]+'">'+x[1]+'</button>').join('')+'<button class="btn ghost small" data-rk="r"'+(RK.loading?' disabled':'')+'>Atualizar</button></div>';
-  h+='<p class="msg rk-note" style="margin:0 0 10px">'+(RK.b==='week'?NT('Pontos desta semana (reinicia à segunda-feira). Vitória fácil 1, normal 2, difícil 3. Em empate, conta a média por vitória.','Points this week (resets on Monday). Easy win 1, normal 2, hard 3. Ties go to the best average per win.'):RK.b==='pts'?NT('Total de pontos de sempre, desde que a pontuação começou. Vitória fácil 1, normal 2, difícil 3.','All-time points since scoring started. Easy win 1, normal 2, hard 3.'):RK.b==='ratio'?(EN?'Win/loss ratio, for fighters with at least '+(RK.min||20)+' counted fights.':'Rácio vitórias/derrotas, só para lutadores com pelo menos '+(RK.min||20)+' combates contados.'):RK.b==='losses'?(EN?'For a laugh: the unluckiest fighters in the arena.':'Para rir: os lutadores mais azarados da arena.'):(EN?'Normal, challenge and tournament fights count. Friendly duels and imported rivals do not.':'Contam os combates normais, o desafio diário e o torneio. Lutas com amigos e rivais importados não contam.'))+'</p>';
+  const mainB=['week','pts','wins'],extra=RK_B.filter(x=>!mainB.includes(x[0])),exOn=extra.some(x=>x[0]===RK.b),moreOpen=RK.more||exOn;
+  const chip=x=>'<button class="btn small'+(RK.b===x[0]?'':' ghost')+'" role="tab" aria-selected="'+(RK.b===x[0])+'" data-rk="b" data-b="'+x[0]+'">'+x[1]+'</button>';
+  let h='<div class="row" role="tablist" style="margin-bottom:12px;gap:6px;align-items:center">'+RK_B.filter(x=>mainB.includes(x[0])).map(chip).join('')+'<button class="btn small'+(exOn?'':' ghost')+'" data-rk="more" aria-expanded="'+moreOpen+'">'+NT('Mais','More')+' '+(moreOpen?'▴':'▾')+'</button><button class="btn ghost small" data-rk="r" style="margin-left:auto" aria-label="'+NT('Atualizar','Refresh')+'" title="'+NT('Atualizar','Refresh')+'"'+(RK.loading?' disabled':'')+'>↻</button></div>';
+  if(moreOpen)h+='<div class="row" role="tablist" style="margin:-4px 0 12px">'+extra.map(chip).join('')+'</div>';
+  h+='<p class="msg rk-note" style="margin:0 0 10px">'+(RK.b==='week'?NT('Pontos desta semana (reinicia à segunda). Vitória fácil 1, normal 2, difícil 3.','Points this week (resets on Monday). Easy win 1, normal 2, hard 3.'):RK.b==='pts'?NT('Total de pontos de sempre. Vitória fácil 1, normal 2, difícil 3.','All-time points. Easy win 1, normal 2, hard 3.'):RK.b==='ratio'?(EN?'Win/loss ratio, for fighters with at least '+(RK.min||20)+' counted fights.':'Rácio vitórias/derrotas, só para lutadores com pelo menos '+(RK.min||20)+' combates contados.'):RK.b==='losses'?(EN?'For a laugh: the unluckiest fighters in the arena.':'Para rir: os lutadores mais azarados da arena.'):(EN?'Normal, challenge and tournament fights count. Friendly duels and imported rivals do not.':'Contam os combates normais, o desafio diário e o torneio. Lutas com amigos e rivais importados não contam.'))+'</p>';
   if(RK.b==='week')h+=podHtml();
   if(RK.loading&&!RK.data)return h+'<p class="msg rk-note">A carregar...</p>';
   if(RK.err&&!RK.data)return h+'<p class="err" role="alert">Não foi possível carregar os rankings agora.</p>';
@@ -3704,7 +3707,7 @@ function rkOpen(){show('s-rank');rkRender();rkLoad()}
 $('btn-rank').addEventListener('click',()=>{if(!busy)rkOpen()});
 $('rk-body').addEventListener('click',e=>{
   const b=e.target.closest('[data-rk]');if(!b||b.disabled)return;
-  if(b.dataset.rk==='b'){RK.b=b.dataset.b;rkRender()}else if(b.dataset.rk==='r')rkLoad();
+  if(b.dataset.rk==='more'){RK.more=!RK.more;rkRender()}else if(b.dataset.rk==='b'){RK.b=b.dataset.b;rkRender()}else if(b.dataset.rk==='r')rkLoad();
   else if(b.dataset.rk==='d')rkDuel(b.dataset.id,b.dataset.fn);
   else if(b.dataset.rk==='claim')rkClaim();
 });
