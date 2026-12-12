@@ -1074,7 +1074,7 @@ const PETS={
 };
 const PET_ORDER=['gato','cao','raposa','cobra','tartaruga','coruja','javali','urso','lobo','corvo','aguia','elefante','dragao','fenix','rena'];
 const MAX_PETS=3,PET_RANK=[1,.75,.55];
-const PET_TP=.25,PET_FLYW=.5,PET_HPP=.015,PET_HPF={'Rara':.12,'Muito rara':.13,'Lendária':.15,'De Natal':.12},PET_DOM=1.3,PET_CACH=1.3,PET_CACD=1.2;
+const PET_TP=.25,PET_FLYW=.5,PET_HPP=.015,PET_HPA={cao:.12,cobra:.12,rena:.12,corvo:.13,urso:.13,lobo:.13,javali:.13,aguia:.13,dragao:.15},PET_DOM=1.3,PET_CACH=1.3,PET_CACD=1.2;
 const PET_EV=[0,25,60],PET_DMG=[1,1.15,1.4],PET_GATO=[.07,.12,.18],PET_TART=[.09,.1,.12],PET_COR=[.03,.04,.05],PET_COR_A=[.03,.04,.05],PET_FEN=[0,.04,.08],PET_GATO_T=[0,.04,.08],PET_RAP_D=[.05,.07,.09],PET_RAP_C=[.06,.08,.1],PET_ELE=[.18,.22,.26];
 const SEASONS={natal:{from:'12-01',to:'01-06'}};
 let _seaForce=null;
@@ -1355,7 +1355,7 @@ function masLv(f,w){const n=(f.mas&&f.mas[w])||0;return n>=MAS_T[2]?3:n>=MAS_T[1
 function cleanMas(m,f){const o={};if(m&&typeof m==='object'&&!Array.isArray(m))for(const k of Object.keys(m)){const n=m[k];if(k!=='punhos'&&WEAPONS[k]&&(f.weapons||[]).includes(k)&&Number.isInteger(n)&&n>0)o[k]=Math.min(n,9999)}return o}
 const PETLV=.05,XW=.08,PH=.08,ULT=.8,FEN=.85;
 function simulate(fa,fb,rng=Math.random){
-  const mk=f=>{const d=derive(f),pl=petsOf(f).filter(id=>PETS[id].cd).map((id,i)=>({id,p:PETS[id],pt:PETS[id].cd*d.petSpd*(.6+.4*rng()),mul:(1+((curScene().fx[id]||{}).pdmg||0))*(PET_RANK[i]||.5)*(1+PETLV*Math.max(0,f.level-8))*PET_DMG[petStage(f)-1]}));const pp=petsOf(f).map(id=>{const P=PETS[id],m=Math.max(3,Math.round(d.maxHp*(P.cd?(PET_HPF[P.rar]||.2):PET_HPP)*(f.skills.includes('domador')?PET_DOM:1)));return{id,p:P,hp:m,max:m}});pl.forEach(pk=>{pk.ref=pp.find(x=>x.id===pk.id)});return{f,d,hp:f.hp0||d.maxHp,n:0,used:false,ph:false,pets:pl,pp,shield:f.skills.includes('escudo')?6:0,streak:0,ws:f.weapons.slice(),cur:null,t:d.cd*(.6+.4*rng())*(f.skills.includes('primeiro')?.4:1)}};
+  const mk=f=>{const d=derive(f),pl=petsOf(f).filter(id=>PETS[id].cd).map((id,i)=>({id,p:PETS[id],pt:PETS[id].cd*d.petSpd*(.6+.4*rng()),mul:(1+((curScene().fx[id]||{}).pdmg||0))*(PET_RANK[i]||.5)*(1+PETLV*Math.max(0,f.level-8))*PET_DMG[petStage(f)-1]}));const pp=petsOf(f).map(id=>{const P=PETS[id],m=Math.max(3,Math.round(d.maxHp*(P.cd?(PET_HPA[id]||.12):PET_HPP)*(f.skills.includes('domador')?PET_DOM:1)));return{id,p:P,hp:m,max:m}});pl.forEach(pk=>{pk.ref=pp.find(x=>x.id===pk.id)});return{f,d,hp:f.hp0||d.maxHp,n:0,used:false,ph:false,pets:pl,pp,shield:f.skills.includes('escudo')?6:0,streak:0,ws:f.weapons.slice(),cur:null,t:d.cd*(.6+.4*rng())*(f.skills.includes('primeiro')?.4:1)}};
   const C={a:mk(fa),b:mk(fb)},ev=[];
   const H0={a:C.a.hp,b:C.b.hp};
   let kill=null;
