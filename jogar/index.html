@@ -2648,6 +2648,7 @@ async function runFight(opp,tour,chal){
         else toast('Estás num torneio: só podes jogar o torneio e lutas sem XP.');
         return;
       }
+      if(e.code==='chal_done'&&chal){const w=weekly();if(!w.won){w.won=true;w.who=w.who||S.f.name;w.lvl=w.lvl||S.f.level;w.tryWon=w.tryWon||w.tries||1;w.hp=w.hp||0;saveAcc();try{renderHub()}catch(_){}}}
       toast(PVE_ERR[e.code]||PVE_ERR.net);return;
     }
     busy=false;
