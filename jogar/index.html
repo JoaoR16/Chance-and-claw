@@ -1902,7 +1902,7 @@ async function enUse(){
   if(_enUseBusy||!(CL&&CL.sb)||!S||!S.f)return;_enUseBusy=true;
   try{
     const r=await CL.sb.rpc('en_claim',{p_fname:S.f.name});const d=r&&r.data;
-    if(d&&d.ok){ENP=+d.left||0;ENS={n:S.f.name,v:+d.en,t:Date.now()};sfx('level');vib([60,40,60]);toast(NT('+'+d.applied+' de energia para '+S.f.name+'!','+'+d.applied+' energy for '+S.f.name+'!'))}
+    if(d&&d.ok){ENP=+d.left||0;if(typeof LS!=='undefined'&&LS.inv)LS.inv.pend=ENP;try{if(!$('s-league').hidden)lsRender()}catch(e){}ENS={n:S.f.name,v:+d.en,t:Date.now()};sfx('level');vib([60,40,60]);toast(NT('+'+d.applied+' de energia para '+S.f.name+'!','+'+d.applied+' energy for '+S.f.name+'!'))}
     else if(d&&d.err==='full')toast(NT('Este lutador já está no máximo de energia (50).','This fighter is already at max energy (50).'));
     else{toast(NT('Não foi possível usar a energia.','Could not use the energy.'));invChk()}
   }catch(e){toast(NT('Não foi possível usar a energia.','Could not use the energy.'))}
@@ -3422,6 +3422,7 @@ async function lsLoad(){
   }catch(e){LS.err='net'}
   try{LS.fr=await lsCall('friends')}catch(e){LS.frErr=e.code||'net'}
   try{if(LS.fr&&LS.fr.list&&LS.fr.list.length){const nr=await CL.sb.rpc('friend_nicks');const m={};((nr&&nr.data)||[]).forEach(r=>{m[r.id]=r.nk});LS.fr.list.forEach(x=>{x.nk=m[x.id]||''})}}catch(e){}
+  try{const ir=await CL.sb.rpc('invite_progress');LS.inv=(ir&&ir.data)||null;if(LS.inv)ENP=+LS.inv.pend||0}catch(e){}
   LS.loading=false;lsRender();
 }
 async function lsRoster(){
@@ -3569,6 +3570,17 @@ function tnHtml(){
   }).join('')+'</div>';
   return h;
 }
+function invHtml(){
+  const v=LS.inv;if(!v||!v.rows)return '';
+  const rows=v.rows,dn=rows.filter(r=>r.done).length,wt=rows.length-dn;
+  if(!rows.length&&!(+v.pend>=1))return '';
+  let h='<div style="margin:12px 0;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:10px"><h4 style="margin:0 0 6px">'+NT('Convites','Invites')+'</h4>'+
+    '<p class="msg" style="margin:0 0 6px">'+NT('Concluídos: ','Completed: ')+'<strong>'+dn+'</strong> · '+NT('Em espera: ','Waiting: ')+'<strong>'+wt+'</strong> · '+NT('Energia por usar: ','Energy to use: ')+'<strong>'+Math.floor(+v.pend||0)+'</strong></p>';
+  if(+v.pend>=1&&S&&S.f)h+='<p style="margin:0 0 8px"><button type="button" class="btn small" data-en="use">'+NT('Usar em '+esc(S.f.name),'Use on '+esc(S.f.name))+'</button></p>';
+  h+=rows.map(r=>{const lv=Math.max(0,Math.min(10,+r.lv||0));return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>'+esc(r.nk||NT('Amigo','Friend'))+'</span><small>'+(r.done?'✓ '+NT('concluído','done'):NT('nível ','level ')+lv+' / 10')+'</small></div><div class="en-bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="'+(r.done?10:lv)+'"><i style="width:'+(r.done?100:lv*10)+'%"></i></div></div>'}).join('');
+  if(!rows.length)h+='<p class="msg" style="margin:0">'+NT('Ainda não tens convites a decorrer.','No invites in progress yet.')+'</p>';
+  return h+'</div>';
+}
 function lsRender(){
   const el=$('lg-body');if($('s-league').hidden)return;
   if(!CL.on||!CL.user){el.innerHTML='<div class="panel"><p>Para jogares na liga tens de entrar na tua conta online (com o teu email).</p><div class="row" style="margin-top:10px"><button class="btn small" data-ls="acc">Ir para a conta</button></div></div>';return}
@@ -3591,6 +3603,7 @@ function lsRender(){
   if(LS.frMsg)h+='<p class="msg" role="status">'+esc(LS.frMsg)+'</p>';
   if(fr){
     h+='<p>O teu código de amigo: <strong>'+esc(fr.code)+'</strong> <button class="btn ghost small" data-ls="copy">Copiar</button></p><p class="msg" style="margin:0">Dá este código a quem queres ter como amigo. Os teus amigos aceites podem ver os teus lutadores e lutar contra eles. Mais ninguém.</p><p class="msg" style="margin:6px 0 0">'+NT('Convida um amigo novo: quando ele chegar ao nível 10 com um lutador, ganham os dois +10 de energia para gastar no lutador que quiserem e 1 carga de torneio (sem limite de convites).','Invite a new friend: when they reach level 10 with a fighter, you both get +10 energy to spend on any fighter and 1 tournament charge (no limit on invites).')+' <button class="btn ghost small" data-ls="invite">'+NT('Copiar convite','Copy invite')+'</button></p>';
+    h+=invHtml();
     h+='<div class="row" style="margin-top:10px"><input id="fr-code" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="Código do amigo" aria-label="Código do amigo" value="'+esc(FR_PRE||'')+'"><button class="btn small" data-ls="fadd"'+(LS.busy?' disabled':'')+'>Adicionar</button></div>';
     const inc=fl.filter(x=>x.status==='in'),out=fl.filter(x=>x.status==='out'),fs=fl.filter(x=>x.status==='friend');
     if(inc.length)h+='<h4 style="margin:14px 0 4px">Pedidos recebidos</h4>'+inc.map(x=>'<div class="row" style="margin:4px 0"><span>Pedido de <strong>'+esc(x.code)+'</strong></span><button class="btn small" data-ls="facc" data-id="'+x.id+'">Aceitar</button><button class="btn ghost small" data-ls="frem" data-id="'+x.id+'">Recusar</button></div>').join('');
