@@ -1869,21 +1869,21 @@ function podHtml(){
   const p=RK.pod;if(!p||!p.rows||!p.rows.length)return '';
   const med=['🥇','🥈','🥉'];
   let h='<div class="panel pod" style="margin-bottom:12px"><div class="eyebrow">🏆 '+NT('Campeões da semana passada','Last week\'s champions')+'</div>'+
-    p.rows.map((r,i)=>'<div class="pr"><b>'+med[i]+'</b><span>'+(r.nk?'<small>'+esc(r.nk)+' · </small>':'')+esc(r.fname||r.n||'')+(r.me?' <small>('+NT('tu','you')+')</small>':'')+' <small>'+(+r.pts||0)+' '+NT('pts','pts')+'</small></span></div>').join('');
-  if(p.pos&&!p.claimed)h+='<p class="right-p" style="margin:8px 0">'+NT('Estás no pódio! Prémio: +10 de energia em todos os teus lutadores (até 50) e +1 carga de torneio.','You made the podium! Prize: +10 energy on all your fighters (up to 50) and +1 tournament charge.')+'</p><button class="btn small" data-rk="claim"'+(RK.busy?' disabled':'')+'>'+NT('Reclamar prémio','Claim prize')+'</button>';
-  else if(p.pos&&p.claimed)h+='<p class="right-p" style="margin:8px 0">✓ '+NT('Prémio já reclamado.','Prize already claimed.')+'</p>';
+    p.rows.map((r,i)=>'<div class="pr"><b>'+med[i]+'</b><span>'+(r.nk?'<small>'+esc(r.nk)+' · </small>':'')+esc(r.fname||r.n||'')+(r.me?' <small>('+NT('tu','you')+')</small>':'')+' <small>'+(+r.pts||0)+' '+NT('pts','pts')+'</small></span>'+(r.me?(r.claimed?'<small style="margin-left:auto">✓ '+NT('reclamado','claimed')+'</small>':'<button class="btn small" style="margin-left:auto" data-rk="claim" data-fn="'+esc(r.fname||'')+'"'+(RK.busy?' disabled':'')+'>'+NT('Reclamar','Claim')+'</button>'):'')+'</div>').join('');
+  if(p.pos&&!p.claimed)h+='<p class="right-p" style="margin:8px 0">'+NT('Estás no pódio! Cada lutador teu no pódio reclama o seu prémio: +10 de energia para esse lutador (até 50) e +1 carga de torneio.','You made the podium! Each of your podium fighters claims its own prize: +10 energy for that fighter (up to 50) and +1 tournament charge.')+'</p>';
+  else if(p.pos&&p.claimed)h+='<p class="right-p" style="margin:8px 0">✓ '+NT('Prémios já reclamados.','Prizes already claimed.')+'</p>';
   return h+'</div>';
 }
-async function rkClaim(){
+async function rkClaim(fn){
   if(RK.busy||!(CL&&CL.sb))return;
   RK.busy=true;rkRender();
   try{
-    const r=await CL.sb.rpc('week_claim');
+    const r=await CL.sb.rpc('week_claim',{p_fname:fn});
     if(r.data&&r.data.ok){
-      if(RK.pod)RK.pod.claimed=true;
+      if(RK.pod){(RK.pod.rows||[]).forEach(x=>{if(x.me&&x.fname===fn)x.claimed=true});RK.pod.claimed=!(RK.pod.rows||[]).some(x=>x.me&&!x.claimed)}
       if(S)S.charge=Math.min(5,(S.charge||0)+1);
       Object.keys(_twAt).forEach(k=>delete _twAt[k]);ENS=null;saveAcc();
-      sfx('level');vib([60,40,60,40,140]);toast(NT('Prémio reclamado: +10 de energia (até 50) e +1 carga de torneio!','Prize claimed: +10 energy (up to 50) and +1 tournament charge!'));
+      sfx('level');vib([60,40,60,40,140]);toast(NT('Prémio reclamado: +10 de energia para '+fn+' (até 50) e +1 carga de torneio!','Prize claimed: +10 energy for '+fn+' (up to 50) and +1 tournament charge!'));
     }else toast(NT('Não foi possível reclamar o prémio.','Could not claim the prize.'));
   }catch(e){toast(NT('Não foi possível reclamar o prémio.','Could not claim the prize.'))}
   RK.busy=false;rkRender();
@@ -3714,7 +3714,7 @@ $('rk-body').addEventListener('click',e=>{
   const b=e.target.closest('[data-rk]');if(!b||b.disabled)return;
   if(b.dataset.rk==='more'){RK.more=!RK.more;rkRender()}else if(b.dataset.rk==='b'){RK.b=b.dataset.b;rkRender()}else if(b.dataset.rk==='r')rkLoad();
   else if(b.dataset.rk==='d')rkDuel(b.dataset.id,b.dataset.fn);
-  else if(b.dataset.rk==='claim')rkClaim();
+  else if(b.dataset.rk==='claim')rkClaim(b.dataset.fn||'');
 });
 $('btn-friends').addEventListener('click',()=>{if(!busy){LS.tab='amigos';lgOpen()}});
 $('btn-torneios').addEventListener('click',()=>{if(!busy){LS.tab='torneios';lgOpen()}});
