@@ -3571,14 +3571,16 @@ function tnHtml(){
   return h;
 }
 function invHtml(){
-  const v=LS.inv;if(!v||!v.rows)return '';
-  const rows=v.rows,dn=rows.filter(r=>r.done).length,wt=rows.length-dn;
-  if(!rows.length&&!(+v.pend>=1))return '';
-  let h='<div style="margin:12px 0;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:10px"><h4 style="margin:0 0 6px">'+NT('Convites','Invites')+'</h4>'+
-    '<p class="msg" style="margin:0 0 6px">'+NT('Concluídos: ','Completed: ')+'<strong>'+dn+'</strong> · '+NT('Em espera: ','Waiting: ')+'<strong>'+wt+'</strong> · '+NT('Energia por usar: ','Energy to use: ')+'<strong>'+Math.floor(+v.pend||0)+'</strong></p>';
-  if(+v.pend>=1&&S&&S.f)h+='<p style="margin:0 0 8px"><button type="button" class="btn small" data-en="use">'+NT('Usar em '+esc(S.f.name),'Use on '+esc(S.f.name))+'</button></p>';
-  h+=rows.map(r=>{const lv=Math.max(0,Math.min(10,+r.lv||0));return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>'+esc(r.nk||NT('Amigo','Friend'))+'</span><small>'+(r.done?'✓ '+NT('concluído','done'):NT('nível ','level ')+lv+' / 10')+'</small></div><div class="en-bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="'+(r.done?10:lv)+'"><i style="width:'+(r.done?100:lv*10)+'%"></i></div></div>'}).join('');
-  if(!rows.length)h+='<p class="msg" style="margin:0">'+NT('Ainda não tens convites a decorrer.','No invites in progress yet.')+'</p>';
+  const v=LS.inv||{rows:[],pend:0},rows=v.rows||[],dn=rows.filter(r=>r.done).length,wt=rows.length-dn,pend=Math.floor(+v.pend||0);
+  let h='<div class="panel" style="margin-top:14px"><h3>'+NT('Convites','Invites')+'</h3>'+
+    '<p class="msg" style="margin:0 0 8px">'+NT('Convida um amigo novo. Quando ele chegar ao nível 10 com um lutador, ganham os dois +10 de energia (para gastar no lutador que quiserem) e 1 carga de torneio. Podes convidar quantos quiseres.','Invite a new friend. When they reach level 10 with a fighter, you both get +10 energy (to spend on any fighter) and 1 tournament charge. No limit on invites.')+'</p>'+
+    '<p style="margin:0 0 10px"><button class="btn small" data-ls="invite">'+NT('Copiar convite','Copy invite')+'</button></p>';
+  if(rows.length||pend>=1){
+    h+='<div class="row" style="gap:16px;margin:0 0 8px"><span><strong>'+dn+'</strong> <small>'+NT('concluídos','completed')+'</small></span><span><strong>'+wt+'</strong> <small>'+NT('em espera','waiting')+'</small></span><span><strong>'+pend+'</strong> <small>'+NT('energia por usar','energy to use')+'</small></span></div>';
+    if(pend>=1&&S&&S.f)h+='<p style="margin:0 0 10px"><button type="button" class="btn small" data-en="use">'+NT('Usar em '+esc(S.f.name),'Use on '+esc(S.f.name))+'</button></p>';
+    h+='<h4 style="margin:12px 0 4px">'+NT('Progresso dos convidados','Invited players\' progress')+'</h4>'+rows.map(r=>{const lv=Math.max(0,Math.min(10,+r.lv||0));return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>'+esc(r.nk||NT('Amigo','Friend'))+'</span><small>'+(r.done?'✓ '+NT('concluído','done'):NT('nível ','level ')+lv+' / 10')+'</small></div><div class="en-bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="'+(r.done?10:lv)+'"><i style="width:'+(r.done?100:lv*10)+'%"></i></div></div>'}).join('');
+    if(!rows.length)h+='<p class="msg" style="margin:0">'+NT('Sem convites a decorrer.','No invites in progress.')+'</p>';
+  }
   return h+'</div>';
 }
 function lsRender(){
@@ -3602,8 +3604,7 @@ function lsRender(){
   if(LS.frErr)h+='<p class="err" role="alert">'+esc(LS_ERR[LS.frErr]||LS_ERR.net)+'</p>';
   if(LS.frMsg)h+='<p class="msg" role="status">'+esc(LS.frMsg)+'</p>';
   if(fr){
-    h+='<p>O teu código de amigo: <strong>'+esc(fr.code)+'</strong> <button class="btn ghost small" data-ls="copy">Copiar</button></p><p class="msg" style="margin:0">Dá este código a quem queres ter como amigo. Os teus amigos aceites podem ver os teus lutadores e lutar contra eles. Mais ninguém.</p><p class="msg" style="margin:6px 0 0">'+NT('Convida um amigo novo: quando ele chegar ao nível 10 com um lutador, ganham os dois +10 de energia para gastar no lutador que quiserem e 1 carga de torneio (sem limite de convites).','Invite a new friend: when they reach level 10 with a fighter, you both get +10 energy to spend on any fighter and 1 tournament charge (no limit on invites).')+' <button class="btn ghost small" data-ls="invite">'+NT('Copiar convite','Copy invite')+'</button></p>';
-    h+=invHtml();
+    h+='<p>O teu código de amigo: <strong>'+esc(fr.code)+'</strong> <button class="btn ghost small" data-ls="copy">Copiar</button></p><p class="msg" style="margin:0">Dá este código a quem queres ter como amigo. Os teus amigos aceites podem ver os teus lutadores e lutar contra eles. Mais ninguém.</p>';
     h+='<div class="row" style="margin-top:10px"><input id="fr-code" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="Código do amigo" aria-label="Código do amigo" value="'+esc(FR_PRE||'')+'"><button class="btn small" data-ls="fadd"'+(LS.busy?' disabled':'')+'>Adicionar</button></div>';
     const inc=fl.filter(x=>x.status==='in'),out=fl.filter(x=>x.status==='out'),fs=fl.filter(x=>x.status==='friend');
     if(inc.length)h+='<h4 style="margin:14px 0 4px">Pedidos recebidos</h4>'+inc.map(x=>'<div class="row" style="margin:4px 0"><span>Pedido de <strong>'+esc(x.code)+'</strong></span><button class="btn small" data-ls="facc" data-id="'+x.id+'">Aceitar</button><button class="btn ghost small" data-ls="frem" data-id="'+x.id+'">Recusar</button></div>').join('');
@@ -3620,7 +3621,7 @@ function lsRender(){
       }).join('')+'</div>';
     }
   }else if(!LS.frErr)h+='<p class="msg">A carregar...</p>';
-  h+='</div><!--/FR-->';
+  h+='</div>'+(fr?invHtml():'')+'<!--/FR-->';
   const rows=LS.rows.filter(p=>typeof p.code==='string'&&typeof p.fname==='string'&&!importFighter(p.code).err).sort((a,b)=>(+b.pts||0)-(+a.pts||0)||(+b.aw||0)-(+a.aw||0)||String(a.user_id).localeCompare(String(b.user_id)));
   {const canF=m&&c&&left>0&&!busy&&!LS.busy;h+='<div class="panel" style="margin-top:14px"><h3>'+NT('Lutar na liga','Fight in the league')+'</h3><p class="msg" style="margin:0 0 8px">'+(m&&c?NT('O jogo escolhe o teu adversário. Duelos de hoje: ','The game picks your opponent. Duels today: ')+'<strong>'+left+'</strong>'+(EN?' of ':' de ')+LS_DAILY+'.':NT('Entra na liga com um lutador para poderes lutar.','Join the league with a fighter to fight.'))+'</p><button class="btn small" data-ls="duel"'+(canF?'':' disabled')+'>'+NT('Lutar','Fight')+'</button></div>'}
   h+='<h3 class="gh" style="margin-top:22px">Ranking</h3><p class="msg" style="margin:0">'+NT('Cada vitória a atacar vale '+LS_WIN+' pontos (e conta também na classificação semanal). Podes fazer '+LS_DAILY+' duelos por dia. O jogo escolhe o adversário por ti, entre campeões de nível parecido, e só repete um depois de teres lutado com todos. Os duelos da liga não gastam energia e dão XP extra (+7 numa vitória, +2 numa derrota). Os duelos são calculados no servidor.','Each winning attack is worth '+LS_WIN+' points (also counted in the weekly ranking). You can do '+LS_DAILY+' duels a day. The game picks your opponent among champions of a similar level, and only repeats one after you have fought them all. League duels cost no energy and give bonus XP (+7 for a win, +2 for a loss). Duels are calculated on the server.')+'</p>';
