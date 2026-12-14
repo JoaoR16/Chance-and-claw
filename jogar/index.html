@@ -1870,7 +1870,7 @@ function podHtml(){
   const med=['🥇','🥈','🥉'];
   let h='<div class="panel pod" style="margin-bottom:12px"><div class="eyebrow">🏆 '+NT('Campeões da semana passada','Last week\'s champions')+'</div>'+
     p.rows.map((r,i)=>'<div class="pr"><b>'+med[i]+'</b><span>'+(r.nk?'<small>'+esc(r.nk)+' · </small>':'')+esc(r.fname||r.n||'')+(r.me?' <small>('+NT('tu','you')+')</small>':'')+' <small>'+(+r.pts||0)+' '+NT('pts','pts')+'</small></span></div>').join('');
-  if(p.pos&&!p.claimed)h+='<p class="right-p" style="margin:8px 0">'+NT('Estás no pódio! Prémio: energia cheia em todos os teus lutadores e +1 carga de torneio.','You made the podium! Prize: full energy on all your fighters and +1 tournament charge.')+'</p><button class="btn small" data-rk="claim"'+(RK.busy?' disabled':'')+'>'+NT('Reclamar prémio','Claim prize')+'</button>';
+  if(p.pos&&!p.claimed)h+='<p class="right-p" style="margin:8px 0">'+NT('Estás no pódio! Prémio: +10 de energia em todos os teus lutadores (até 20) e +1 carga de torneio.','You made the podium! Prize: +10 energy on all your fighters (up to 20) and +1 tournament charge.')+'</p><button class="btn small" data-rk="claim"'+(RK.busy?' disabled':'')+'>'+NT('Reclamar prémio','Claim prize')+'</button>';
   else if(p.pos&&p.claimed)h+='<p class="right-p" style="margin:8px 0">✓ '+NT('Prémio já reclamado.','Prize already claimed.')+'</p>';
   return h+'</div>';
 }
@@ -1883,7 +1883,7 @@ async function rkClaim(){
       if(RK.pod)RK.pod.claimed=true;
       if(S)S.charge=Math.min(5,(S.charge||0)+1);
       Object.keys(_twAt).forEach(k=>delete _twAt[k]);ENS=null;saveAcc();
-      sfx('level');vib([60,40,60,40,140]);toast(NT('Prémio reclamado: energia cheia e +1 carga de torneio!','Prize claimed: full energy and +1 tournament charge!'));
+      sfx('level');vib([60,40,60,40,140]);toast(NT('Prémio reclamado: +10 de energia (até 20) e +1 carga de torneio!','Prize claimed: +10 energy (up to 20) and +1 tournament charge!'));
     }else toast(NT('Não foi possível reclamar o prémio.','Could not claim the prize.'));
   }catch(e){toast(NT('Não foi possível reclamar o prémio.','Could not claim the prize.'))}
   RK.busy=false;rkRender();
@@ -1893,7 +1893,7 @@ _frPre=FR_PRE;let _invBusy=false,_invTold=false;
 async function invChk(){
   try{if(_invBusy||!CL.sb||!CL.user)return;_invBusy=true;
     const r=await CL.sb.rpc('invite_rewards_pending');const n=(r&&r.data&&r.data.n)|0;
-    if(n>0){if(S)S.charge=Math.min(5,(S.charge||0)+n);Object.keys(_twAt).forEach(k=>delete _twAt[k]);ENS=null;saveAcc();sfx('level');vib([60,40,60]);toast(NT('Convite premiado: energia cheia e +1 carga de torneio!','Invite reward: full energy and +1 tournament charge!'))}
+    if(n>0){if(S)S.charge=Math.min(5,(S.charge||0)+n);Object.keys(_twAt).forEach(k=>delete _twAt[k]);ENS=null;saveAcc();sfx('level');vib([60,40,60]);toast(NT('Convite premiado: +10 de energia (até 20) e +1 carga de torneio!','Invite reward: +10 energy (up to 20) and +1 tournament charge!'))}
   }catch(e){}
   _invBusy=false;
 }
@@ -2472,7 +2472,7 @@ function missionsPanel(){
 }
 function dailyPanel(){
   if(!srvOn()||!DS)return '';
-  const n=DS.next,rw=n>=7?NT('energia cheia','full energy'):n>=3?NT('+4 de energia','+4 energy'):NT('+2 de energia','+2 energy');
+  const n=DS.next,rw=n>=7?NT('+10 de energia','+10 energy'):n>=3?NT('+4 de energia','+4 energy'):NT('+2 de energia','+2 energy');
   const dots='<div class="row" style="gap:6px;margin:8px 0 2px">'+[1,2,3,4,5,6,7].map(i=>'<span style="width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;border:1px solid var(--line);'+(i<=Math.min(7,DS.can?DS.streak:DS.streak)?'background:var(--accent,#f59e0b);color:#000;border-color:transparent':'opacity:.55')+'">'+i+'</span>').join('')+'</div>';
   return '<div class="panel" id="daily-p"><div class="eyebrow">'+NT('Recompensa diária','Daily reward')+'</div><h3>'+NT('Sequência: ','Streak: ')+(+DS.streak||0)+(DS.streak===1?NT(' dia',' day'):NT(' dias',' days'))+'</h3>'+dots+
     (DS.can?'<p class="right-p" style="margin:6px 0 10px">'+NT('Hoje: ','Today: ')+rw+NT(' para este lutador e +1 carga de torneio. Ao 7.º dia seguido a energia fica cheia.',' for this fighter and +1 tournament charge. On the 7th day in a row the energy is refilled.')+'</p><button type="button" class="btn" data-daily="1">'+NT('Receber recompensa','Claim reward')+'</button>':'<p class="right-p" style="margin:6px 0 0">'+NT('Já recebeste a de hoje. Volta amanhã para manter a sequência.','Already claimed today. Come back tomorrow to keep your streak.')+'</p>')+'</div>';
@@ -2604,11 +2604,11 @@ async function realTry(){
   }catch(e){}finally{_realBusy=false}
 }
 
-const EN_MAX=10,EN_MS=720000;
+const EN_MAX=10,EN_CAP=20,EN_MS=720000;function enReg(v,t){return v>=EN_MAX?Math.min(EN_CAP,v):Math.min(EN_MAX,v+(Date.now()-t)/EN_MS)}
 let ENS=null,DS=null,MS=null;
-function enRead(){try{const nm=S&&S.f&&S.f.name;if(!nm)return null;if(srvOn()){if(!ENS||ENS.n!==nm)return null;return Math.min(EN_MAX,ENS.v+(Date.now()-ENS.t)/EN_MS)}const j=(JSON.parse(localStorage.getItem('cc_en2')||'{}')||{})[nm];if(!j)return EN_MAX;return Math.min(EN_MAX,j.v+(Date.now()-j.t)/EN_MS)}catch(e){return EN_MAX}}
+function enRead(){try{const nm=S&&S.f&&S.f.name;if(!nm)return null;if(srvOn()){if(!ENS||ENS.n!==nm)return null;return enReg(ENS.v,ENS.t)}const j=(JSON.parse(localStorage.getItem('cc_en2')||'{}')||{})[nm];if(!j)return EN_MAX;return enReg(j.v,j.t)}catch(e){return EN_MAX}}
 function enLocalSpend(){let v=enRead();if(v===null)v=EN_MAX;const out=v<1;try{const m=JSON.parse(localStorage.getItem('cc_en2')||'{}')||{};m[S.f.name]={v:out?v:v-1,t:Date.now()};localStorage.setItem('cc_en2',JSON.stringify(m))}catch(e){}return out}
-function enLine(){const v=enRead();if(v===null)return '';const n=Math.floor(v);let nx=NT('cheia','full');if(n<EN_MAX){const s=Math.ceil((1-(v-n))*EN_MS/1000);nx=NT('próxima em ','next in ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}return '<div class="en-h"><span class="eyebrow">'+NT('Energia de combate','Combat energy')+'</span><span class="en-n"><strong>'+n+'</strong>/'+EN_MAX+'</span></div><div class="en-bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+EN_MAX+'" aria-valuenow="'+n+'" aria-label="'+NT('Energia','Energy')+'"><i style="width:'+Math.min(100,Math.round(v/EN_MAX*100))+'%"></i></div><small>'+nx+(n<1?' · '+NT('sem energia: os combates continuam, mas não dão XP.','out of energy: you can still fight, but no XP.'):'')+'</small>'}
+function enLine(){const v=enRead();if(v===null)return '';const n=Math.floor(v);let nx=NT('cheia','full');if(n>EN_MAX)nx=NT('bónus acima do máximo (não recupera)','bonus above max (no regen)');else if(n<EN_MAX){const s=Math.ceil((1-(v-n))*EN_MS/1000);nx=NT('próxima em ','next in ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}return '<div class="en-h"><span class="eyebrow">'+NT('Energia de combate','Combat energy')+'</span><span class="en-n"><strong>'+n+'</strong>/'+EN_MAX+(n>EN_MAX?' <small>(+'+(n-EN_MAX)+')</small>':'')+'</span></div><div class="en-bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+EN_MAX+'" aria-valuenow="'+n+'" aria-label="'+NT('Energia','Energy')+'"><i style="width:'+Math.min(100,Math.round(Math.min(v,EN_MAX)/EN_MAX*100))+'%"></i></div><small>'+nx+(n<1?' · '+NT('sem energia: os combates continuam, mas não dão XP.','out of energy: you can still fight, but no XP.'):'')+'</small>'}
 function socialSeen(){try{return localStorage.getItem('cc-social')==='1'}catch(e){return false}}
 function socialDone(){try{localStorage.setItem('cc-social','1')}catch(e){}}
 function socialPanel(){
@@ -3578,7 +3578,7 @@ function lsRender(){
   if(LS.frErr)h+='<p class="err" role="alert">'+esc(LS_ERR[LS.frErr]||LS_ERR.net)+'</p>';
   if(LS.frMsg)h+='<p class="msg" role="status">'+esc(LS.frMsg)+'</p>';
   if(fr){
-    h+='<p>O teu código de amigo: <strong>'+esc(fr.code)+'</strong> <button class="btn ghost small" data-ls="copy">Copiar</button></p><p class="msg" style="margin:0">Dá este código a quem queres ter como amigo. Os teus amigos aceites podem ver os teus lutadores e lutar contra eles. Mais ninguém.</p><p class="msg" style="margin:6px 0 0">'+NT('Convida um amigo novo: quando ele aceitar o teu pedido, ganham os dois energia cheia e 1 carga de torneio (até 5 convites premiados).','Invite a new friend: when they accept your request, you both get full energy and 1 tournament charge (up to 5 rewarded invites).')+' <button class="btn ghost small" data-ls="invite">'+NT('Copiar convite','Copy invite')+'</button></p>';
+    h+='<p>O teu código de amigo: <strong>'+esc(fr.code)+'</strong> <button class="btn ghost small" data-ls="copy">Copiar</button></p><p class="msg" style="margin:0">Dá este código a quem queres ter como amigo. Os teus amigos aceites podem ver os teus lutadores e lutar contra eles. Mais ninguém.</p><p class="msg" style="margin:6px 0 0">'+NT('Convida um amigo novo: quando ele aceitar o teu pedido, ganham os dois +10 de energia (até 20) e 1 carga de torneio (até 5 convites premiados).','Invite a new friend: when they accept your request, you both get +10 energy (up to 20) and 1 tournament charge (up to 5 rewarded invites).')+' <button class="btn ghost small" data-ls="invite">'+NT('Copiar convite','Copy invite')+'</button></p>';
     h+='<div class="row" style="margin-top:10px"><input id="fr-code" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="Código do amigo" aria-label="Código do amigo" value="'+esc(FR_PRE||'')+'"><button class="btn small" data-ls="fadd"'+(LS.busy?' disabled':'')+'>Adicionar</button></div>';
     const inc=fl.filter(x=>x.status==='in'),out=fl.filter(x=>x.status==='out'),fs=fl.filter(x=>x.status==='friend');
     if(inc.length)h+='<h4 style="margin:14px 0 4px">Pedidos recebidos</h4>'+inc.map(x=>'<div class="row" style="margin:4px 0"><span>Pedido de <strong>'+esc(x.code)+'</strong></span><button class="btn small" data-ls="facc" data-id="'+x.id+'">Aceitar</button><button class="btn ghost small" data-ls="frem" data-id="'+x.id+'">Recusar</button></div>').join('');
