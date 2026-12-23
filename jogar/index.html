@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11141b"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312161f'/%3E%3Cg fill='none' stroke='%23f5a524' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M9 6l8 21'/%3E%3Cpath d='M16 6l8 21' opacity='.7'/%3E%3C/g%3E%3C/svg%3E"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><title>Chance &amp; Claw</title>
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11141b"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312161f'/%3E%3Cg fill='none' stroke='%23f5a524' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M9 6l8 21'/%3E%3Cpath d='M16 6l8 21' opacity='.7'/%3E%3C/g%3E%3C/svg%3E"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.slot-en{margin-top:4px;font-size:12px;color:var(--muted);position:relative;padding-bottom:6px;max-width:160px}.slot-en strong{color:var(--ink,inherit)}.slot-en i{position:absolute;left:0;bottom:0;height:3px;border-radius:2px;background:#f5a524}.slot-en i.z{background:#c0392b;width:6%!important}</style><title>Chance &amp; Claw</title>
 
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
@@ -2049,8 +2049,14 @@ let _claimKey='';
 function claimAll(){
   try{if(!srvOn())return;const names=ACC.chars.map(c=>c.f.name.trim());const k=names.join('|');if(k===_claimKey||!names.length)return;_claimKey=k;Promise.resolve(CL.sb.rpc('claim_fighter_names',{p_names:names})).catch(()=>{})}catch(e){}
 }
+let trainIdx=-1;
+function trainRun(a,b){if(busy)return;const fb=JSON.parse(JSON.stringify(b.f));runFight({fa:a.f,f:fb,rival:true,friendly:true,train:true,diff:NT('Treino','Training'),xp:0,scene:rndScene(),again:()=>trainRun(a,b)},false)}
+let ENM=null,ENM_AT=0;
+function enOf(nm){try{if(srvOn()){if(typeof ENS!=='undefined'&&ENS&&ENS.n===nm)return enReg(ENS.v,ENS.t);if(!ENM)return null;const j=ENM[nm];if(!j)return EN_MAX;return enReg(+j.v,+j.t)}const j=(JSON.parse(localStorage.getItem('cc_en2')||'{}')||{})[nm];if(!j)return EN_MAX;return enReg(j.v,j.t)}catch(e){return null}}
+function enmLoad(){try{if(!srvOn()||Date.now()-ENM_AT<20000)return;ENM_AT=Date.now();Promise.resolve(CL.sb.rpc('my_en_map')).then(r=>{if(r&&r.data&&typeof r.data==='object'){ENM=r.data;if(!$('s-account').hidden)renderAccount()}}).catch(()=>{})}catch(e){}}
+function enSlot(nm){const v=enOf(nm);if(v===null)return '';const n=Math.floor(v),bo=n>EN_MAX,w=Math.min(100,v/EN_MAX*100);return '<div class="slot-en" title="'+NT('Energia de combate','Combat energy')+'"><span>'+NT('Energia','Energy')+' <strong>'+n+'</strong>'+(bo?' <small>('+EN_MAX+' + '+(n-EN_MAX)+NT(' de bónus',' bonus')+')</small>':'/'+EN_MAX)+'</span><i style="width:'+w.toFixed(0)+'%"'+(n<1?' class="z"':'')+'></i></div>'}
 function renderAccount(){
-  claimAll();
+  claimAll();enmLoad();
   clNick();$('in-acc').value=ACC.name;
   const out=[];
   for(let i=0;i<ACC.chars.length;i++){
@@ -2058,8 +2064,10 @@ function renderAccount(){
     const f=c.f;
     const actions=delIdx===i
       ?'<p>Apagar '+esc(f.name)+' para sempre?</p><div class="row"><button class="btn small" data-delyes="'+i+'">Sim, apagar</button><button class="btn ghost small" data-delno="1">Cancelar</button></div>'
-      :'<div class="row"><button class="btn small" data-play="'+i+'">Jogar</button><button class="btn ghost small" data-exp="'+i+'">Exportar</button><button class="btn ghost small" data-del="'+i+'">Apagar</button></div>';
-    out.push('<div class="panel slot"><div class="top">'+miniSvg(f)+'<div><div class="eyebrow">Vaga '+(i+1)+(ACC.active===i?' · em uso':'')+'</div><h3>'+esc(f.name)+'</h3><div class="rec">Nível '+f.level+' · '+c.wins+(EN?' W · ':' V · ')+c.losses+(EN?' L':' D')+'</div></div></div><div class="tchips">'+f.traits.map(traitChip).join('')+'</div>'+actions+'</div>');
+      :trainIdx===i
+      ?'<p class="msg" style="margin:6px 0">'+NT('Treinar '+esc(f.name)+' contra:','Train '+esc(f.name)+' against:')+'</p><div class="row">'+ACC.chars.map((o,j)=>j===i?'':'<button class="btn small" data-tvs="'+j+'">'+esc(o.f.name)+'</button>').join('')+'<button class="btn ghost small" data-tno="1">'+NT('Cancelar','Cancel')+'</button></div>'
+      :'<div class="row"><button class="btn small" data-play="'+i+'">Jogar</button>'+(ACC.chars.length>1?'<button class="btn ghost small" data-train="'+i+'" title="'+NT('Luta de treino: sem XP e sem gastar energia','Training fight: no XP and no energy spent')+'">'+NT('Treinar','Train')+'</button>':'')+'<button class="btn ghost small" data-exp="'+i+'">Exportar</button><button class="btn ghost small" data-del="'+i+'">Apagar</button></div>';
+    out.push('<div class="panel slot"><div class="top">'+miniSvg(f)+'<div><div class="eyebrow">Vaga '+(i+1)+(ACC.active===i?' · em uso':'')+'</div><h3>'+esc(f.name)+'</h3><div class="rec">Nível '+f.level+' · '+c.wins+(EN?' W · ':' V · ')+c.losses+(EN?' L':' D')+'</div>'+enSlot(f.name)+'</div></div><div class="tchips">'+f.traits.map(traitChip).join('')+'</div>'+actions+'</div>');
   }
   if(ACC.chars.length<MAXC)out.push('<button type="button" class="panel slot add" data-new="1" aria-label="Criar lutador" title="Criar lutador">+</button>');
   $('slots').innerHTML=out.join('');
@@ -2078,7 +2086,10 @@ $('slots').addEventListener('click',e=>{
     $('ie-code').focus();$('ie-code').select();
   }
   else if(d.play!==undefined){ACC.active=+d.play;S=ACC.chars[ACC.active];delIdx=-1;saveAcc();renderHub()}
-  else if(d.del!==undefined){delIdx=+d.del;renderAccount()}
+  else if(d.train!==undefined){trainIdx=+d.train;delIdx=-1;renderAccount()}
+  else if(d.tno!==undefined){trainIdx=-1;renderAccount()}
+  else if(d.tvs!==undefined){const a=ACC.chars[trainIdx],b=ACC.chars[+d.tvs];trainIdx=-1;if(a&&b&&a!==b)trainRun(a,b)}
+  else if(d.del!==undefined){delIdx=+d.del;trainIdx=-1;renderAccount()}
   else if(d.delno!==undefined){delIdx=-1;renderAccount()}
   else if(d.delyes!==undefined){
     const i=+d.delyes;const gone=ACC.chars.splice(i,1)[0];
@@ -2696,9 +2707,10 @@ async function runFight0(opp,tour,chal){
   await sleep(500);
   await playback(res,fa,fb);
   if(opp.friendly){
-    const won=res.winner==='a';RES_BACK=()=>lgOpen();
+    const won=res.winner==='a';RES_BACK=opp.train?()=>renderAccount():()=>lgOpen();
     SHARE={won,me:{n:fa.name,l:fa.level,c:fa.color,f:JSON.parse(JSON.stringify(fa))},op:{n:fb.name,l:fb.level,c:fb.color,f:fb},res,kind:'friendly',kw:won?res.kw:null};
-    if(opp.replay)showResult(won?'win':'lose','Combate do torneio',esc((won?fa:fb).name)+' venceu '+esc((won?fb:fa).name)+'.',null,[],false,numbersHtml(res,fa,fb));
+    if(opp.train)showResult(won?'win':'lose',NT('Treino','Training'),NT((won?esc(fa.name)+' venceu '+esc(fb.name):esc(fb.name)+' venceu '+esc(fa.name))+'. Luta de treino: sem XP e sem gastar energia.',(won?esc(fa.name)+' beat '+esc(fb.name):esc(fb.name)+' beat '+esc(fa.name))+'. Training fight: no XP and no energy spent.'),null,[],false,numbersHtml(res,fa,fb));
+    else if(opp.replay)showResult(won?'win':'lose','Combate do torneio',esc((won?fa:fb).name)+' venceu '+esc((won?fb:fa).name)+'.',null,[],false,numbersHtml(res,fa,fb));
     else if(opp.bet)showResult(won?'win':'lose',won?'Vitória de orgulho':'Derrota de orgulho',(won?esc(fa.name)+' venceu '+esc(fb.name)+'.':esc(fb.name)+' foi mais forte desta vez.')+(opp.stake?' Aposta: «'+esc(opp.stake)+'».':'')+(opp.score?' Placar contra este amigo: tu '+opp.score.w+' – '+opp.score.l+'.':'')+' Sem XP nem pontos.',null,[],false,numbersHtml(res,fa,fb));
     else showResult(won?'win':'lose',won?'Vitória amigável':'Derrota amigável',(won?esc(fa.name)+' venceu '+esc(fb.name)+'.':esc(fb.name)+' foi mais forte desta vez.')+' Luta amigável: sem XP nem pontos.',null,[],false,numbersHtml(res,fa,fb));
     if(!won&&opp.again&&!opp.replay){const cb=$('cont');if(cb){const rb2=document.createElement('button');rb2.className='btn ghost';rb2.id='rematch';rb2.style.marginRight='8px';rb2.textContent=NT('Revanche','Rematch');rb2.addEventListener('click',()=>{RES_BACK=null;$('res').hidden=true;busy=false;const f=opp.again;f()});cb.parentNode.insertBefore(rb2,cb)}}
