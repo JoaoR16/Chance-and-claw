@@ -1158,6 +1158,19 @@ const EVENTS=[
   {id:'caca',nome:'Dia de caça',desc:'O dobro da hipótese de encontrar animais.',pet:2,m:{}},
   {id:'torneio',nome:'Dia de torneio',desc:'Entrar num torneio custa só 6 combates.',cost:6,m:{}}
 ];
+const WEEK_RULES=[
+  {id:'gigantes',nome:'Semana dos gigantes',desc:'Todos os lutadores têm +30% de vida: lutas mais longas.',en:['Week of giants','All fighters have +30% HP: longer fights.'],m:{hp:.3}},
+  {id:'furia',nome:'Semana da fúria',desc:'+20% de dano e −10% de vida para todos.',en:['Week of fury','+20% damage and −10% HP for everyone.'],m:{dmg:.2,hp:-.1}},
+  {id:'sombras',nome:'Semana das sombras',desc:'+6% de esquiva para todos.',en:['Week of shadows','+6% dodge for everyone.'],m:{dodge:.06}},
+  {id:'certeira',nome:'Semana certeira',desc:'+8% de crítico e +5% de precisão para todos.',en:['Sharp week','+8% critical and +5% accuracy for everyone.'],m:{crit:.08,acc:.05}},
+  {id:'relampago',nome:'Semana relâmpago',desc:'Todos atacam 15% mais depressa.',en:['Lightning week','Everyone attacks 15% faster.'],m:{spd:-.15}},
+  {id:'aprendiz',nome:'Semana dos aprendizes',desc:'+25% de XP em todos os combates.',en:['Apprentice week','+25% XP in every fight.'],m:{xp:.25}},
+  {id:'muralha',nome:'Semana da muralha',desc:'Todos levam −15% de dano.',en:['Wall week','Everyone takes −15% damage.'],m:{taken:-.15}}
+];
+let _wkForce=null;
+function forceWeek(id){_wkForce=WEEK_RULES.find(w=>w.id===id)||null}
+function weekNo(t){return Math.floor(((t===undefined?Date.now():t)/864e5+3)/7)}
+function curWeek(){if(_wkForce)return _wkForce;return WEEK_RULES[((weekNo()%WEEK_RULES.length)+WEEK_RULES.length)%WEEK_RULES.length]}
 let _evk='',_ev=EVENTS[0],_evForce=null;
 function forceEvent(id){_evForce=EVENTS.find(e=>e.id===id)||null}
 function curEv(){
@@ -1287,6 +1300,7 @@ function derive(f){
   (f.traits||[]).forEach(id=>{const T=TRAITS[id];if(!T)return;const k=T.k==='neg'&&has('supera')?0:T.k==='pos'&&has('dom')?2:1,m={};for(const x in T.m)m[x]=T.m[x]*k;add(m)});
   activeCombos(f).forEach(id=>{add(COMBOS[id].m||{});Object.assign(fl,COMBOS[id].fl||{})});
   add(curEv().m||{});
+  add(curWeek().m||{});
   const g=k=>tm[k]||0,pl=petsOf(f);let sdg=0,sph=0;pl.forEach(id=>{const e=curScene().fx[id]||{};sdg+=e.dodge||0;sph+=e.ph||0});
   return{
     heal:fl.heal||.2,counter:fl.counter||.25,dup:fl.dup||.15,thorns:fl.thorns||2,petBonus:(fl.petBonus||0)+(has('domador')?3:0),petSpd:has('domador')?.75:1,phHp:Math.max(.05,(fl.phHp||PH)+sph+(pl.includes('fenix')?PET_FEN[petStage(f)-1]:0)),
@@ -1636,7 +1650,7 @@ function show(id){
   const cur={'s-hub':'btn-play','s-account':'btn-acc','s-rank':'btn-rank','s-history':'btn-acc','s-league':(()=>{try{return LS.tab==='amigos'?'btn-friends':LS.tab==='torneios'?'btn-torneios':'btn-league'}catch(e){return 'btn-league'}})()}[id];
   document.querySelectorAll('#tabs .tab').forEach(t=>{if(t.id===cur)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
   refreshSnd();
-  const ev=curEv();$('evtag').textContent='Evento de hoje: '+ev.nome+'. '+ev.desc+(seasonOn('anonovo')?' '+NT('Passagem de ano: mais +25% de XP e fogo de artifício na arena.','New Year: another +25% XP and fireworks in the arena.'):'')+(seasonOn('natal')?' '+NT('Natal: +25% de XP, neve e o Colosso do Gelo à espera.','Christmas: +25% XP, snow and the Frost Colossus awaits.'):'');
+  const ev=curEv();$('evtag').textContent='Evento de hoje: '+ev.nome+'. '+ev.desc+' '+(()=>{const w=curWeek();return NT('Regra da semana: '+w.nome+'. '+w.desc,'Rule of the week: '+w.en[0]+'. '+w.en[1])})()+(seasonOn('anonovo')?' '+NT('Passagem de ano: mais +25% de XP e fogo de artifício na arena.','New Year: another +25% XP and fireworks in the arena.'):'')+(seasonOn('natal')?' '+NT('Natal: +25% de XP, neve e o Colosso do Gelo à espera.','Christmas: +25% XP, snow and the Frost Colossus awaits.'):'');
 }
 
 function weaponShape(id){
@@ -2681,7 +2695,7 @@ function lgHint(){const v=enRead();if(v===null||Math.floor(v)>=1)return '';if(!w
   else{t=NT('Já fizeste os duelos de liga de hoje. Volta amanhã para mais XP extra.','You have used today\'s league duels. Come back tomorrow for more bonus XP.')}
   return '<p class="msg" style="margin:8px 0 0">'+t+'</p>'+(b?'<button type="button" class="btn small" style="margin-top:6px" data-soc="l">'+b+'</button>':'')+(m&&l>0&&S&&S.f&&m.fname!==S.f.name&&ACC.active!==null?' <button type="button" class="btn ghost small" style="margin-top:6px" data-soc="u">'+NT('Usar o '+esc(S.f.name)+' na liga','Use '+esc(S.f.name)+' in the league')+'</button>':'')}
 async function lsHubLoad(){LS.hubAt=Date.now();try{const bd=await CL.sb.rpc('league_board');if(bd.error)throw bd.error;const bj=bd.data||{};LS.rows=bj.f||[];LS.duels=bj.d||[];LS.hubOk=true}catch(e){}}
-function todayStrip(){const ev=curEv(),el=enLine();return '<div class="today"><div class="today-en" id="en-line">'+el+'</div><div id="en-lg">'+lgHint()+'</div><details class="today-ev"><summary>'+NT('Evento de hoje: ','Today\'s event: ')+'<strong>'+esc(ev.nome)+'</strong></summary><p class="right-p">'+esc(ev.desc)+'</p></details></div>'}
+function todayStrip(){const ev=curEv(),el=enLine();return '<div class="today"><div class="today-en" id="en-line">'+el+'</div><div id="en-lg">'+lgHint()+'</div><details class="today-ev"><summary>'+NT('Evento de hoje: ','Today\'s event: ')+'<strong>'+esc(ev.nome)+'</strong></summary><p class="right-p">'+esc(ev.desc)+'</p></details>'+(()=>{const w=curWeek(),nm=NT(w.nome,w.en[0]),ds=NT(w.desc,w.en[1]);return '<details class="today-ev"><summary>'+NT('Regra da semana: ','Rule of the week: ')+'<strong>'+esc(nm)+'</strong></summary><p class="right-p">'+esc(ds)+' '+NT('Vale para todos os combates até domingo.','Applies to every fight until Sunday.')+'</p></details>'})()+'</div>'}
 setInterval(()=>{const e=document.getElementById('en-line');if(e&&e.classList.contains('today-en'))e.innerHTML=enLine();const g=document.getElementById('en-lg');if(g){const h=lgHint();if(g.dataset.h!==h){g.dataset.h=h;g.innerHTML=h}}},1000);
 function startFight(i){return runFight(S.opps[i],false)}
 function startRival(i){const r=ACC.rivals[i];if(r)return runFight(rivalOpp(r),false)}
