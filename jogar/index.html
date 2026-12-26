@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11141b"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312161f'/%3E%3Cg fill='none' stroke='%23f5a524' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M9 6l8 21'/%3E%3Cpath d='M16 6l8 21' opacity='.7'/%3E%3C/g%3E%3C/svg%3E"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.slot-en{margin-top:4px;font-size:12px;color:var(--muted);position:relative;padding-bottom:6px;max-width:160px}.slot-en strong{color:var(--ink,inherit)}.slot-en i{position:absolute;left:0;bottom:0;height:3px;border-radius:2px;background:#f5a524}.slot-en i.z{background:#c0392b;width:6%!important}</style><title>Chance &amp; Claw</title>
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11141b"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312161f'/%3E%3Cg fill='none' stroke='%23f5a524' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M9 6l8 21'/%3E%3Cpath d='M16 6l8 21' opacity='.7'/%3E%3C/g%3E%3C/svg%3E"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.slot-en{margin-top:4px;font-size:12px;color:var(--muted);position:relative;padding-bottom:6px;max-width:160px}.slot-en strong{color:var(--ink,inherit)}.slot-en i{position:absolute;left:0;bottom:0;height:3px;border-radius:2px;background:#f5a524}.slot-en i.z{background:#c0392b;width:6%!important}.ladder{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}.ladder li{display:grid;grid-template-columns:5.2em 1fr auto auto;gap:8px;align-items:center;padding:6px 10px;border-radius:8px;border:1px solid rgba(128,128,128,.25);font-size:14px}.ladder li.w{opacity:.65}.ladder li.w b{color:#2f8f4f}.ladder li.mine{border-color:#f5a524;background:rgba(245,165,36,.12);font-weight:600}.ladder .lrd{font-size:12px;opacity:.8}.ladder .lnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style><title>Chance &amp; Claw</title>
 
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
@@ -1155,7 +1155,7 @@ const EVENTS=[
   {id:'bruto',nome:'Dia bruto',desc:'+15% de dano para todos.',m:{dmg:.15}},
   {id:'estudo',nome:'Dia de estudo',desc:'+50% de XP em todos os combates.',m:{xp:.5}},
   {id:'caca',nome:'Dia de caça',desc:'O dobro da hipótese de encontrar animais.',pet:2,m:{}},
-  {id:'torneio',nome:'Dia de torneio',desc:'Entrar num torneio custa só 3 combates.',cost:3,m:{}}
+  {id:'torneio',nome:'Dia de torneio',desc:'Entrar num torneio custa só 6 combates.',cost:6,m:{}}
 ];
 let _evk='',_ev=EVENTS[0],_evForce=null;
 function forceEvent(id){_evForce=EVENTS.find(e=>e.id===id)||null}
@@ -1551,7 +1551,7 @@ function fixChar(c){
   if(c.charge===undefined)c.charge=5;
   c.titles=c.titles||0;
   const t=c.tour;
-  if(!(t&&Array.isArray(t.field)&&t.field.length===8&&Array.isArray(t.rounds)&&t.rounds[t.rd]&&t.field.every((x,i)=>i===t.p?x===null:x&&Array.isArray(x.traits))))c.tour=null;
+  if(!(t&&Array.isArray(t.opps)&&t.opps.length>0&&Number.isInteger(t.rd)&&t.rd>=0&&t.rd<t.opps.length&&t.opps.every(x=>x&&Array.isArray(x.traits))))c.tour=null;
   if(c.opps.length!==6||c.opps.some(o=>!o.f||!Array.isArray(o.f.traits)||!o.scene)||c.oppsV!==5)c.opps=newOpps(c);
 }
 function validChar(c){return c&&c.f&&c.f.stats&&Array.isArray(c.opps)}
@@ -1610,7 +1610,7 @@ window.addEventListener('pageshow',()=>{tabCheck()});
 window.addEventListener('focus',()=>{tabCheck()});
 
 let lastScreen='s-create',guideTab='weapons';
-const tourCost=()=>curEv().cost||5;
+const tourCost=()=>curEv().cost||10,CH_MAX=10;
 function dayStr(){const d=new Date();return d.getUTCFullYear()+'-'+(d.getUTCMonth()+1)+'-'+d.getUTCDate()}
 function dateLabel(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')}
 function refreshSnd(){
@@ -1885,7 +1885,7 @@ async function rkClaim(fn){
     const r=await CL.sb.rpc('week_claim',{p_fname:fn});
     if(r.data&&r.data.ok){
       if(RK.pod){(RK.pod.rows||[]).forEach(x=>{if(x.me&&x.fname===fn)x.claimed=true});RK.pod.claimed=!(RK.pod.rows||[]).some(x=>x.me&&!x.claimed)}
-      if(S)S.charge=Math.min(5,(S.charge||0)+1);
+      if(S)S.charge=Math.min(CH_MAX,(S.charge||0)+1);
       Object.keys(_twAt).forEach(k=>delete _twAt[k]);ENS=null;saveAcc();
       sfx('level');vib([60,40,60,40,140]);toast(NT('Prémio reclamado: +10 de energia para '+fn+' (até 50) e +1 carga de torneio!','Prize claimed: +10 energy for '+fn+' (up to 50) and +1 tournament charge!'));
     }else toast(NT('Não foi possível reclamar o prémio.','Could not claim the prize.'));
@@ -1897,7 +1897,7 @@ _frPre=FR_PRE;let _invBusy=false,_invTold=false;
 async function invChk(){
   try{if(_invBusy||!CL.sb||!CL.user)return;_invBusy=true;
     const r=await CL.sb.rpc('invite_rewards_pending');const d=(r&&r.data)||{};const n=d.n|0;ENP=+d.pend||0;ENW=d.wait|0;
-    if(n>0){if(S)S.charge=Math.min(5,(S.charge||0)+n);saveAcc();sfx('level');vib([60,40,60]);toast(NT('Convite premiado! O teu amigo chegou ao nível 10: ganhaste +'+(10*n)+' de energia para usar no lutador que quiseres e +'+n+' de carga de torneio.','Invite reward! Your friend reached level 10: you got +'+(10*n)+' energy to use on any fighter and +'+n+' tournament charge.'))}
+    if(n>0){if(S)S.charge=Math.min(CH_MAX,(S.charge||0)+n);saveAcc();sfx('level');vib([60,40,60]);toast(NT('Convite premiado! O teu amigo chegou ao nível 10: ganhaste +'+(10*n)+' de energia para usar no lutador que quiseres e +'+n+' de carga de torneio.','Invite reward! Your friend reached level 10: you got +'+(10*n)+' energy to use on any fighter and +'+n+' tournament charge.'))}
   }catch(e){}
   _invBusy=false;
 }
@@ -1951,7 +1951,7 @@ function optCard(o,i){
 }
 
 const _twAt={};
-function twSync(){if(!srvOn()||!S||!S.f)return;const k=twKey();if(Date.now()-(_twAt[k]||0)<30000)return;_twAt[k]=Date.now();invChk();lsCall('tstatus',{code:exportFighter(S.f)}).then(j=>{if(twKey()!==k)return;const had=twLeft()>0;let dfirst=false;if(j.ds){dfirst=!DS;DS=j.ds}if(j.ms){dfirst=dfirst||!MS;MS=j.ms}if(j.en!=null){const first=!ENS||ENS.n!==S.f.name;ENS={n:S.f.name,v:j.en,t:Date.now()};if(first||dfirst)setTimeout(()=>{if(S&&!busy&&!$('s-hub').hidden)renderHub()},0)}if(j.wait>0)twSet(j.wait*1000);else{try{localStorage.removeItem(k)}catch(e){}}if(had!==(j.wait>0)||j.wait>0)renderHub()}).catch(()=>{})}
+function twSync(){if(!srvOn()||!S||!S.f)return;const k=twKey();if(Date.now()-(_twAt[k]||0)<30000)return;_twAt[k]=Date.now();invChk();lsCall('tstatus',{code:exportFighter(S.f)}).then(j=>{if(twKey()!==k)return;const had=twLeft()>0;let dfirst=false;if(j.ds){dfirst=!DS;DS=j.ds}if(j.ms){dfirst=dfirst||!MS;MS=j.ms}if(j.tour&&j.tour.who===S.f.name&&Array.isArray(j.tour.opps)&&(!S.tour||!S.tour.opps||S.tour.rd!==j.tour.rd)){const op=tourFrom(j.tour.opps);if(op){S.tour={opps:op,nk:j.tour.opps.map(x=>x.nk||''),rd:j.tour.rd,who:S.f.name,scs:(S.tour&&S.tour.scs&&S.tour.scs.length===op.length)?S.tour.scs:op.map(()=>rndScene())};saveAcc();setTimeout(()=>{if(S&&!busy&&!$('s-hub').hidden)renderHub()},0)}}if(j.en!=null){const first=!ENS||ENS.n!==S.f.name;ENS={n:S.f.name,v:j.en,t:Date.now()};if(first||dfirst)setTimeout(()=>{if(S&&!busy&&!$('s-hub').hidden)renderHub()},0)}if(j.wait>0)twSet(j.wait*1000);else{try{localStorage.removeItem(k)}catch(e){}}if(had!==(j.wait>0)||j.wait>0)renderHub()}).catch(()=>{})}
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('.ico');if(i){e.preventDefault();toast(i.getAttribute('aria-label')||i.title)}});
 let SHEET=null;function sheetOpen(){return SHEET===null?innerWidth>760:SHEET}
 document.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('sheet-more'))SHEET=e.target.open},true);
@@ -2049,7 +2049,26 @@ let _claimKey='';
 function claimAll(){
   try{if(!srvOn())return;const names=ACC.chars.map(c=>c.f.name.trim());const k=names.join('|');if(k===_claimKey||!names.length)return;_claimKey=k;Promise.resolve(CL.sb.rpc('claim_fighter_names',{p_names:names})).catch(()=>{})}catch(e){}
 }
-let trainIdx=-1;
+let trainIdx=-1,_delBusy=false;
+const DEL_WEEK=7*86400000;
+function delWaitTxt(sec){const h=Math.ceil(sec/3600),d=Math.floor(h/24),hh=h%24;return d>0?(d+NT(' dia(s)',' day(s)')+(hh?' '+hh+'h':'')):(h+'h')}
+async function delAllowed(){
+  if(_delBusy)return false;_delBusy=true;
+  try{
+    if(srvOn()){
+      const r=await CL.sb.rpc('del_fighter_ok');const d=r&&r.data;
+      if(d&&d.ok)return true;
+      if(d&&d.err==='del_wait'){toast(NT('Só podes apagar 1 lutador por semana. Volta a poder daqui a ','You can only delete 1 fighter per week. You can delete again in ')+delWaitTxt(+d.wait||0)+'.');return false}
+      toast(NT('Não foi possível confirmar com o servidor. Tenta outra vez.','Could not confirm with the server. Try again.'));return false;
+    }
+    let last=0;try{last=+localStorage.getItem('cc_del_at')||0}catch(e){}
+    const left=last+DEL_WEEK-Date.now();
+    if(left>0){toast(NT('Só podes apagar 1 lutador por semana. Volta a poder daqui a ','You can only delete 1 fighter per week. You can delete again in ')+delWaitTxt(left/1000)+'.');return false}
+    try{localStorage.setItem('cc_del_at',String(Date.now()))}catch(e){}
+    return true;
+  }catch(e){toast(NT('Não foi possível confirmar com o servidor. Tenta outra vez.','Could not confirm with the server. Try again.'));return false}
+  finally{_delBusy=false}
+}
 function trainRun(a,b){if(busy)return;const fb=JSON.parse(JSON.stringify(b.f));runFight({fa:a.f,f:fb,rival:true,friendly:true,train:true,diff:NT('Treino','Training'),xp:0,scene:rndScene(),again:()=>trainRun(a,b)},false)}
 let ENM=null,ENM_AT=0;
 function enOf(nm){try{if(srvOn()){if(typeof ENS!=='undefined'&&ENS&&ENS.n===nm)return enReg(ENS.v,ENS.t);if(!ENM)return null;const j=ENM[nm];if(!j)return EN_MAX;return enReg(+j.v,+j.t)}const j=(JSON.parse(localStorage.getItem('cc_en2')||'{}')||{})[nm];if(!j)return EN_MAX;return enReg(j.v,j.t)}catch(e){return null}}
@@ -2063,7 +2082,7 @@ function renderAccount(){
     const c=ACC.chars[i];
     const f=c.f;
     const actions=delIdx===i
-      ?'<p>Apagar '+esc(f.name)+' para sempre?</p><div class="row"><button class="btn small" data-delyes="'+i+'">Sim, apagar</button><button class="btn ghost small" data-delno="1">Cancelar</button></div>'
+      ?'<p>Apagar '+esc(f.name)+' para sempre?</p><p class="msg" style="margin:4px 0 8px">'+NT('Só podes apagar 1 lutador por semana.','You can only delete 1 fighter per week.')+'</p><div class="row"><button class="btn small" data-delyes="'+i+'">Sim, apagar</button><button class="btn ghost small" data-delno="1">Cancelar</button></div>'
       :trainIdx===i
       ?'<p class="msg" style="margin:6px 0">'+NT('Treinar '+esc(f.name)+' contra:','Train '+esc(f.name)+' against:')+'</p><div class="row">'+ACC.chars.map((o,j)=>j===i?'':'<button class="btn small" data-tvs="'+j+'">'+esc(o.f.name)+'</button>').join('')+'<button class="btn ghost small" data-tno="1">'+NT('Cancelar','Cancel')+'</button></div>'
       :'<div class="row"><button class="btn small" data-play="'+i+'">Jogar</button>'+(ACC.chars.length>1?'<button class="btn ghost small" data-train="'+i+'" title="'+NT('Luta de treino: sem XP e sem gastar energia','Training fight: no XP and no energy spent')+'">'+NT('Treinar','Train')+'</button>':'')+'<button class="btn ghost small" data-exp="'+i+'">Exportar</button><button class="btn ghost small" data-del="'+i+'">Apagar</button></div>';
@@ -2075,7 +2094,7 @@ function renderAccount(){
   renderRivals();bkLabel();clRender();
   show('s-account');
 }
-$('slots').addEventListener('click',e=>{
+$('slots').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.new!==undefined)showCreate();
@@ -2092,7 +2111,9 @@ $('slots').addEventListener('click',e=>{
   else if(d.del!==undefined){delIdx=+d.del;trainIdx=-1;renderAccount()}
   else if(d.delno!==undefined){delIdx=-1;renderAccount()}
   else if(d.delyes!==undefined){
-    const i=+d.delyes;const gone=ACC.chars.splice(i,1)[0];
+    const i=+d.delyes;
+    if(!(await delAllowed())){delIdx=-1;renderAccount();return}
+    const gone=ACC.chars.splice(i,1)[0];
     try{if(srvOn()&&gone)Promise.resolve(CL.sb.rpc('release_fighter_name',{p_name:gone.f.name})).catch(()=>{})}catch(e){}
     if(ACC.active===i)ACC.active=null;else if(ACC.active!==null&&ACC.active>i)ACC.active--;
     S=ACC.active!==null?ACC.chars[ACC.active]:null;
@@ -2276,15 +2297,10 @@ async function playback(res,fa,fb){
   await anim(fig[W].fx,[{transform:'translateY(0px)'},{transform:'translateY(-22px)'},{transform:'translateY(0px)'},{transform:'translateY(-22px)'},{transform:'translateY(0px)'}],700);
 }
 
-const TOUR_ROUNDS=['Quartos de final','Meias-finais','Final'],TOUR_IN=['nos quartos de final','nas meias-finais','na final'],TOUR_XP=[12,18,30];
+const TOUR_N=8,TOUR_OFF=[0,0,1,1,2,2,3,4],TOUR_XP=[8,10,12,14,16,20,24,32];
+const TOUR_ROUNDS=Array.from({length:TOUR_N},(_,i)=>i===TOUR_N-1?NT('Final','Final'):NT('Ronda ','Round ')+(i+1)),TOUR_IN=Array.from({length:TOUR_N},(_,i)=>i===TOUR_N-1?NT('na final','in the final'):NT('na ronda ','in round ')+(i+1));
 let tourQuit=false;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function mkRound(ids){const m=[];for(let i=0;i<ids.length;i+=2)m.push({a:ids[i],b:ids[i+1],w:null});return m}
-function resolveNpc(t){
-  t.rounds[t.rd].forEach(m=>{
-    if(m.w===null&&m.a!==t.p&&m.b!==t.p)m.w=simulate(t.field[m.a],t.field[m.b]).winner==='a'?m.a:m.b;
-  });
-}
 function twKey(){return 'cc_tw_'+((S&&S.f&&S.f.name)||'')}
 function twLeft(){try{return Math.max(0,(+localStorage.getItem(twKey())||0)-Date.now())}catch(e){return 0}}
 function twSet(ms){try{localStorage.setItem(twKey(),String(Date.now()+ms))}catch(e){}}
@@ -2298,45 +2314,42 @@ async function tourEnter(){
     busy=false;
   }
   if(j)twSet(3600000);
-  newTour();if(j&&j.charge!=null)S.charge=j.charge;
+  if(j&&!Array.isArray(j.opps)){toast(PVE_ERR.net);return}
+  newTour(j&&j.opps);if(j&&j.charge!=null)S.charge=j.charge;
   tourQuit=false;saveAcc();renderHub();
 }
-function newTour(){
-  const L=S.f.level,used=[S.f.name];
-  const lv=shuffle([L-1,L-1,L,L,L,L+1,L+1].map(x=>Math.max(1,x)));
-  const npcs=lv.map(l=>{const o=makeOpponent(l,Math.random,used);used.push(o.name);return o});
-  const p=Math.floor(Math.random()*8),field=[];let k=0;
-  for(let i=0;i<8;i++)field.push(i===p?null:npcs[k++]);
-  const t={field,p,rd:0,rounds:[mkRound([0,1,2,3,4,5,6,7])],scs:[rndScene(),rndScene(),rndScene()]};
-  resolveNpc(t);S.tour=t;S.charge=Math.max(0,(S.charge||0)-tourCost());
+function tourFrom(list){
+  const opps=[],nk=[];
+  for(const x of list){const r=importFighter(x.code);if(r.err)return null;opps.push(r.f);nk.push(x.nk||'')}
+  return opps;
 }
-function playerMatch(t){return t.rounds[t.rd].find(m=>m.a===t.p||m.b===t.p)}
-function tourOpp(t){const m=playerMatch(t);return t.field[m.a===t.p?m.b:m.a]}
-function matchBox(t,m){
-  const row=i=>{
-    const me=i===t.p,cls=(m.w===i?'w':'')+(m.w!==null&&m.w!==i?' l':'');
-    return '<div class="'+cls+'"><span>'+esc(me?S.f.name:t.field[i].name)+(me?' <small>(tu)</small>':'')+'</span><small>Nv '+(me?S.f.level:t.field[i].level)+'</small></div>';
-  };
-  return '<div class="mt'+((m.a===t.p||m.b===t.p)&&m.w===null?' mine':'')+'">'+row(m.a)+row(m.b)+'</div>';
+function newTour(srv){
+  let opps=null,nk=[];
+  if(srv){opps=tourFrom(srv);nk=srv.map(x=>x.nk||'')}
+  if(!opps){
+    const L=S.f.level,used=[S.f.name];
+    opps=TOUR_OFF.map(d=>{const o=makeOpponent(Math.min(MAXLV,L+d),Math.random,used);used.push(o.name);return o});
+  }
+  S.tour={opps,nk,rd:0,who:S.f.name,scs:opps.map(()=>rndScene())};
+  if(!srv)S.charge=Math.max(0,(S.charge||0)-tourCost());
 }
-function bracketHtml(t){
-  const cols=[4,2,1].map((n,r)=>{
-    const ms=t.rounds[r];
-    const boxes=ms?ms.map(m=>matchBox(t,m)).join(''):Array.from({length:n},()=>'<div class="mt"><div><span>A decidir</span></div><div><span>A decidir</span></div></div>').join('');
-    return '<div class="rdc"><div class="eyebrow">'+TOUR_ROUNDS[r]+'</div>'+boxes+'</div>';
-  }).join('');
-  return '<div class="brwrap"><div class="bracket">'+cols+'</div></div>';
+function tourOpp(t){return t.opps[t.rd]}
+function ladderHtml(t){
+  return '<ol class="ladder">'+t.opps.map((o,i)=>{
+    const st=i<t.rd?'w':i===t.rd?'mine':'';
+    return '<li class="'+st+'"><span class="lrd">'+TOUR_ROUNDS[i]+'</span><span class="lnm">'+(i<=t.rd?esc(o.name)+(t.nk&&t.nk[i]?' <small>'+NT('de ','by ')+esc(t.nk[i])+'</small>':''):'???')+'</span><small>'+NT('Nv ','Lv ')+o.level+'</small>'+(i<t.rd?'<b aria-label="'+NT('vencido','beaten')+'">✓</b>':'')+'</li>';
+  }).join('')+'</ol>';
 }
 function tourPanel(){
   if(S.tour){
     const t=S.tour,o=tourOpp(t);
-    return '<div class="tour"><div class="tour-h"><h2 class="right-h">Torneio</h2><span class="eyebrow">'+TOUR_ROUNDS[t.rd]+'</span></div>'+bracketHtml(t)+
+    return '<div class="tour"><div class="tour-h"><h2 class="right-h">Torneio</h2><span class="eyebrow">'+TOUR_ROUNDS[t.rd]+' / '+t.opps.length+'</span></div>'+ladderHtml(t)+
       '<p class="right-p" style="margin:12px 0">Próximo combate: <strong>'+esc(o.name)+'</strong>, nível '+o.level+', vitória estimada '+withScene((t.scs||[])[t.rd],()=>winEstimate(S.f,o))+'%.'+(SCENES.find(x=>x.id===(t.scs||[])[t.rd])?' Cenário: '+SCENES.find(x=>x.id===t.scs[t.rd]).nome+'.':'')+' Perder elimina-te.</p>'+
       '<div class="row"><button class="btn" data-tfight="1">Lutar: '+TOUR_ROUNDS[t.rd]+'</button>'+
       (tourQuit?'<button class="btn small" data-tquit="yes">Confirmar desistência</button><button class="btn ghost small" data-tquit="no">Cancelar</button>':'<button class="btn ghost small" data-tquit="ask">Desistir</button>')+'</div></div>';
   }
-  const c=Math.min(5,S.charge||0);
-  return '<div class="tour"><h2 class="right-h">Torneio</h2><p class="right-p" style="margin-bottom:8px">'+NT('8 lutadores · 3 rondas · eliminação direta','8 fighters · 3 rounds · knockout')+'</p><details class="how"><summary>'+NT('Como funciona?','How does it work?')+'</summary><p class="right-p" style="margin-bottom:12px">8 lutadores, 3 rondas, eliminação direta. Quem ganha recebe uma recompensa: 2 pontos de atributo (83%), uma habilidade (10%), uma arma (5%) ou um animal (2%, menos se já tiveres animais). Entrar gasta '+tourCost()+' combates normais.</p>'+
+  const c=Math.min(CH_MAX,S.charge||0);
+  return '<div class="tour"><h2 class="right-h">Torneio</h2><p class="right-p" style="margin-bottom:8px">'+NT('8 rondas seguidas · cada adversário mais forte','8 rounds in a row · each opponent stronger')+'</p><details class="how"><summary>'+NT('Como funciona?','How does it work?')+'</summary><p class="right-p" style="margin-bottom:12px">'+NT('8 rondas seguidas contra lutadores reais de outros jogadores, cada vez de nível mais alto (até 4 níveis acima do teu na final). Perder elimina-te. Quem ganha as 8 recebe uma recompensa: 2 pontos de atributo (83%), uma habilidade (10%), uma arma (5%) ou um animal (2%, menos se já tiveres animais). Entrar gasta ','8 rounds in a row against real fighters from other players, each one higher level (up to 4 levels above yours in the final). Losing knocks you out. Winning all 8 gives a reward: 2 attribute points (83%), a skill (10%), a weapon (5%) or a pet (2%, less if you already have pets). Entering costs ')+tourCost()+NT(' combates normais.',' normal fights.')+'</p>'+
     '<p class="rec" style="margin:0 0 10px">Enquanto o torneio estiver em curso, não podes fazer combates normais nem o desafio diário.</p>'+
     '<p class="rec" style="margin:0 0 10px">'+(EN?'Tournament winners wait only 30 minutes for the next one.':'Quem ganha o torneio espera só 30 minutos pelo seguinte.')+'</p></details>'+
     '<div class="xp" role="progressbar" aria-valuemin="0" aria-valuemax="'+tourCost()+'" aria-valuenow="'+Math.min(c,tourCost())+'" aria-label="Combates para o torneio"><i style="width:'+Math.min(100,Math.round(c/tourCost()*100))+'%"></i></div>'+
@@ -2446,15 +2459,13 @@ function recordFight(c){
 }
 function finishTour(res,opp){
   const t=S.tour,fa=S.f,fb=opp.f,won=res.winner==='a',mult=derive(fa).xp,rd=t.rd;
-  const m=playerMatch(t);
   masRecord(res,opp,opp.sv||null);
   let gain,found=null,champion=false,next='',rewardText='';
   if(won){
-    S.wins++;gain=opp.sv?opp.sv.gain:Math.max(1,Math.round(TOUR_XP[rd]*mult));m.w=t.p;
-    if(rd<2){
-      const winners=t.rounds[rd].map(x=>x.w);
-      t.rd=rd+1;t.rounds.push(mkRound(winners));resolveNpc(t);
-      next=' Próxima ronda: '+TOUR_ROUNDS[t.rd]+', contra '+esc(tourOpp(t).name)+'.';
+    S.wins++;gain=opp.sv?opp.sv.gain:Math.max(1,Math.round(TOUR_XP[rd]*mult));
+    if(rd<t.opps.length-1){
+      t.rd=rd+1;
+      next=NT(' Próxima: '+TOUR_ROUNDS[t.rd]+', contra '+esc(tourOpp(t).name)+' (nível '+tourOpp(t).level+').',' Next: '+TOUR_ROUNDS[t.rd]+', against '+esc(tourOpp(t).name)+' (level '+tourOpp(t).level+').');
     }else{
       champion=true;S.titles=(S.titles||0)+1;S.tour=null;{const r=twLeft();if(r>1800000)twSet(1800000)}
       const rw=opp.sv&&opp.sv.reward?tourRewardFx(S.f,opp.sv.reward):tourReward(S.f,curEv().pet||1);found=rw.found;rewardText=rw.text;
@@ -2464,7 +2475,7 @@ function finishTour(res,opp){
   const achs=recordFight({won,kind:'tour',rn:TOUR_ROUNDS[rd],opp,res,gain,champion});
   saveAcc();
   showResult(won?'win':'lose',champion?'Campeão do torneio!':won?'Ronda ganha':'Eliminado',
-    (won?esc(fa.name)+' venceu '+esc(fb.name)+' ('+TOUR_ROUNDS[rd].toLowerCase()+'). ':esc(fb.name)+' eliminou '+esc(fa.name)+' '+TOUR_IN[rd]+'. ')+'+'+gain+' XP.'+
+    (won?esc(fa.name)+' venceu '+esc(fb.name)+' ('+TOUR_ROUNDS[rd]+' / '+t.opps.length+'). ':esc(fb.name)+' eliminou '+esc(fa.name)+' '+TOUR_IN[rd]+'. ')+'+'+gain+' XP.'+
     (champion?' Ganhaste o torneio. '+rewardText:'')+next+(up?' Subiste para o nível '+S.f.level+'!':''),
     found,achs,up,numbersHtml(res,fa,fb));
 }
@@ -2740,7 +2751,7 @@ async function runFight0(opp,tour,chal){
     if(i<0||S.f.level!==lvBefore)S.opps=newOpps(S);
     else S.opps[i]=newOpp(S,i,S.opps.map(x=>x.f.name));
   }
-  S.charge=sv&&sv.charge!=null?sv.charge:Math.min(5,(S.charge||0)+1);
+  S.charge=sv&&sv.charge!=null?sv.charge:Math.min(CH_MAX,(S.charge||0)+1);
   if(chal){
     wk.tries++;
     if(firstChalWin){const last=res.events[res.events.length-1]||{hpa:0};wk.won=true;wk.who=fa.name;wk.lvl=fa.level;wk.tryWon=wk.tries;wk.hp=Math.round(last.hpa/res.maxA*100)}
@@ -3708,7 +3719,7 @@ function lgOpen(){
 $('btn-league').addEventListener('click',()=>{if(!busy){LS.tab='liga';lgOpen()}});
 
 const RK={data:null,loading:false,err:'',b:'week',min:20};
-const RK_B=[['week',NT('Semana','This week')],['pts',NT('Pontos','Points')],['wins',NT('Vitórias','Wins')],['level','Maior nível'],['ratio','Melhor rácio'],['losses','Os mais azarados']];
+const RK_B=[['week',NT('Semana','This week')],['pts',NT('Pontos','Points')],['wins',NT('Vitórias','Wins')],['level','Maior nível'],['tt',NT('Torneios ganhos','Tournaments won')],['ratio','Melhor rácio'],['losses','Os mais azarados']];
 async function rkLoad(){
   if(!(window.CC_CLOUD&&CL&&CL.user)){rkRender();return}
   RK.loading=true;RK.err='';rkRender();
@@ -3723,7 +3734,7 @@ function rkHtml(){
   const chip=x=>'<button class="btn small'+(RK.b===x[0]?'':' ghost')+'" role="tab" aria-selected="'+(RK.b===x[0])+'" data-rk="b" data-b="'+x[0]+'">'+x[1]+'</button>';
   let h='<div class="row rk-tabs" role="tablist" style="margin-bottom:12px">'+RK_B.filter(x=>mainB.includes(x[0])).map(chip).join('')+'<button class="btn small ghost" data-rk="more" aria-expanded="'+moreOpen+'">'+NT('Mais','More')+' '+(moreOpen?'▴':'▾')+'</button><button class="btn ghost small" data-rk="r" aria-label="'+NT('Atualizar','Refresh')+'" title="'+NT('Atualizar','Refresh')+'"'+(RK.loading?' disabled':'')+'>↻</button></div>';
   if(moreOpen)h+='<div class="row rk-more" role="tablist" style="margin:-4px 0 12px">'+extra.map(chip).join('')+'</div>';
-  h+='<p class="msg rk-note" style="margin:0 0 10px">'+(RK.b==='week'?NT('Pontos desta semana (reinicia à segunda). Vitória fácil 1, normal 2, difícil 3.','Points this week (resets on Monday). Easy win 1, normal 2, hard 3.'):RK.b==='pts'?NT('Total de pontos de sempre. Vitória fácil 1, normal 2, difícil 3.','All-time points. Easy win 1, normal 2, hard 3.'):RK.b==='ratio'?(EN?'Win/loss ratio, for fighters with at least '+(RK.min||20)+' counted fights.':'Rácio vitórias/derrotas, só para lutadores com pelo menos '+(RK.min||20)+' combates contados.'):RK.b==='losses'?(EN?'For a laugh: the unluckiest fighters in the arena.':'Para rir: os lutadores mais azarados da arena.'):(EN?'Normal, challenge and tournament fights count. Friendly duels and imported rivals do not.':'Contam os combates normais, o desafio diário e o torneio. Lutas com amigos e rivais importados não contam.'))+'</p>';
+  h+='<p class="msg rk-note" style="margin:0 0 10px">'+(RK.b==='week'?NT('Pontos desta semana (reinicia à segunda). Vitória fácil 1, normal 2, difícil 3.','Points this week (resets on Monday). Easy win 1, normal 2, hard 3.'):RK.b==='pts'?NT('Total de pontos de sempre. Vitória fácil 1, normal 2, difícil 3.','All-time points. Easy win 1, normal 2, hard 3.'):RK.b==='ratio'?(EN?'Win/loss ratio, for fighters with at least '+(RK.min||20)+' counted fights.':'Rácio vitórias/derrotas, só para lutadores com pelo menos '+(RK.min||20)+' combates contados.'):RK.b==='losses'?(EN?'For a laugh: the unluckiest fighters in the arena.':'Para rir: os lutadores mais azarados da arena.'):RK.b==='tt'?NT('Quantas vezes cada lutador ganhou o torneio de 8 rondas (conta a partir de 26 de dezembro de 2026).','How many times each fighter won the 8-round tournament (counted from 26 December 2026).'):(EN?'Normal, challenge and tournament fights count. Friendly duels and imported rivals do not.':'Contam os combates normais, o desafio diário e o torneio. Lutas com amigos e rivais importados não contam.'))+'</p>';
   if(RK.b==='week')h+=podHtml();
   if(RK.loading&&!RK.data)return h+'<p class="msg rk-note">A carregar...</p>';
   if(RK.err&&!RK.data)return h+'<p class="err" role="alert">Não foi possível carregar os rankings agora.</p>';
@@ -3731,7 +3742,7 @@ function rkHtml(){
   if(!rows.length)return h+'<p class="msg rk-note">Ainda não há resultados neste ranking. Luta para aparecer aqui.</p>';
   h+='<div class="lg-list">'+rows.map((r,i)=>{
     const ratio=r.l?(r.w/r.l).toFixed(2):(r.w?(+r.w)+'.00':'0.00');
-    const big=(RK.b==='week'||RK.b==='pts')?(+r.p||0)+' '+NT('pts','pts'):RK.b==='wins'?(+r.w||0)+(EN?' W':' V'):RK.b==='losses'?(+r.l||0)+(EN?' L':' D'):RK.b==='level'?(EN?'Lv ':'Nív. ')+(+r.lv||1):ratio;
+    const big=(RK.b==='week'||RK.b==='pts')?(+r.p||0)+' '+NT('pts','pts'):RK.b==='wins'?(+r.w||0)+(EN?' W':' V'):RK.b==='losses'?(+r.l||0)+(EN?' L':' D'):RK.b==='level'?(EN?'Lv ':'Nív. ')+(+r.lv||1):RK.b==='tt'?(+r.tt||0)+((+r.tt)===1?NT(' título',' title'):NT(' títulos',' titles')):ratio;
     const dz=(!r.me&&r.u)?'<br><button type="button" class="btn small" data-rk="d" data-id="'+esc(r.u)+'" data-fn="'+esc(r.n)+'"'+(RK.busy?' disabled':'')+'>'+(EN?'Challenge':'Desafiar')+'</button>':'';
     return '<div class="lg-r'+(r.me?' me':'')+'"><div class="lg-rk">'+(i+1)+'</div><div><h3>'+(r.nk?'<small class="rk-acc">'+esc(r.nk)+' ·</small> ':'')+esc(r.n)+' <small>'+(EN?'level ':'nível ')+(+r.lv||1)+'</small></h3><small>'+((RK.b==='week'||RK.b==='pts')?(+r.w||0)+(EN?' wins · avg ':' vitórias · média ')+((+r.w)?((+r.p||0)/(+r.w)).toFixed(1):'0.0'):(+r.w||0)+(EN?'W ':'V ')+(+r.l||0)+(EN?'L':'D')+' · '+(EN?'ratio ':'rácio ')+ratio)+'</small></div><div class="go"><strong>'+big+'</strong>'+dz+'</div></div>';
   }).join('')+'</div>';
