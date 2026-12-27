@@ -2317,7 +2317,7 @@ async function playback(res,fa,fb){
   await anim(fig[W].fx,[{transform:'translateY(0px)'},{transform:'translateY(-22px)'},{transform:'translateY(0px)'},{transform:'translateY(-22px)'},{transform:'translateY(0px)'}],700);
 }
 
-const TOUR_N=8,TOUR_OFF=[0,0,1,1,2,2,3,4],TOUR_XP=[8,10,12,14,16,20,24,32];
+const TOUR_N=8,TOUR_OFF=[-.4,-.35,-.3,-.25,-.2,-.15,-.1,0],TOUR_XP=[8,10,12,14,16,20,24,32];
 const TOUR_ROUNDS=Array.from({length:TOUR_N},(_,i)=>i===TOUR_N-1?NT('Final','Final'):NT('Ronda ','Round ')+(i+1)),TOUR_IN=Array.from({length:TOUR_N},(_,i)=>i===TOUR_N-1?NT('na final','in the final'):NT('na ronda ','in round ')+(i+1));
 let tourQuit=false;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -2348,7 +2348,7 @@ function newTour(srv){
   if(srv){opps=tourFrom(srv);nk=srv.map(x=>x.nk||'')}
   if(!opps){
     const L=S.f.level,used=[S.f.name];
-    opps=TOUR_OFF.map(d=>{const o=makeOpponent(Math.min(MAXLV,L+d),Math.random,used);used.push(o.name);return o});
+    opps=TOUR_OFF.map(d=>{const o=makeOpponent(Math.max(1,Math.min(MAXLV,Math.round(L*(1+d)))),Math.random,used);used.push(o.name);return o});
   }
   S.tour={opps,nk,rd:0,who:S.f.name,scs:opps.map(()=>rndScene())};
   if(!srv)S.charge=Math.max(0,(S.charge||0)-tourCost());
